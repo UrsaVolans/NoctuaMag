@@ -634,7 +634,7 @@ function Pager({
       }
       busy.current = true;
       setTurning(d > 0 ? "next" : "prev");
-      setTimeout(() => step(d), 260);
+      setTimeout(() => step(d), 120);
       setTimeout(() => {
         setTurning(null);
         busy.current = false;
@@ -688,20 +688,6 @@ function Pager({
         </div>
       </div>
       <div className="sweep" aria-hidden="true" />
-      <button
-        type="button"
-        className="curl curl-next"
-        aria-label="Перевернуть страницу"
-        onClick={() => turn(1)}
-      />
-      {(page > 0 || onPrev) && (
-        <button
-          type="button"
-          className="curl curl-prev"
-          aria-label="Назад"
-          onClick={() => turn(-1)}
-        />
-      )}
       <div className="pageno">
         <button type="button" aria-label="Назад" onClick={() => turn(-1)}>
           ‹

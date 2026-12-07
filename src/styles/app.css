@@ -1221,10 +1221,6 @@ body {
   }
 }
 
-.page.end .prevnext {
-  padding: 0 4.5rem;
-}
-
 /* Картинки внутри статьи тоже живые: медленно дышат, по ним скользит свет */
 .body figure {
   position: relative;
