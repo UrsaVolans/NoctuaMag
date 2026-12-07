@@ -262,3 +262,23 @@ body {
     stroke-dashoffset: 0;
   }
 }
+.living {
+  margin: 0;
+}
+.living canvas,
+.living img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+}
+.living figcaption {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  text-align: right;
+  margin-top: 0.3rem;
+}
+.living figcaption a {
+  color: inherit;
+}
