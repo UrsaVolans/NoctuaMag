@@ -14,6 +14,7 @@ import {
 import { type FarStar, type Star, Constellation } from "./Constellation";
 import { InkTitle } from "./InkTitle";
 import { LivingPhoto } from "./LivingPhoto";
+import { PaperSwitch } from "./PaperSwitch";
 
 type Mode = "pages";
 type Issue = { title: string; order: string[]; folder?: string };
@@ -154,6 +155,7 @@ export function App() {
   if (!vault) {
     return (
       <main className="welcome">
+        <PaperSwitch />
         <p className="kicker">Волшебная линза для заметок</p>
         <InkTitle className="masthead">Noctua</InkTitle>
         <p className="lead">Смотришь на обычные заметки — видишь журнал.</p>
@@ -205,6 +207,7 @@ export function App() {
           </span>
         )}
         <span className="spacer" />
+        <PaperSwitch />
         <button type="button" onClick={() => setTocOpen((v) => !v)}>
           {tocOpen ? "Читать" : "Оглавление"}
         </button>

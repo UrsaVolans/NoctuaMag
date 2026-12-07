@@ -1327,7 +1327,7 @@ body {
   aspect-ratio: 4 / 3;
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--paper) 70%, #fffaf0);
+  background: var(--sheet, color-mix(in srgb, var(--paper) 70%, #fffaf0));
   box-shadow:
     0 1px 2px rgba(60, 40, 10, 0.12),
     0 12px 30px -12px rgba(60, 40, 10, 0.35);
@@ -1902,4 +1902,94 @@ body {
 .pp-detail {
   display: inline-block;
   justify-self: start;
+}
+
+/* ——— Бумага на выбор ——— */
+:root {
+  --grain-op: 1;
+}
+:root[data-paper="light"] {
+  --paper: #faf6ee;
+  --sheet: #fdfaf4;
+  --ink: #2b2118;
+  --ink-soft: #6b5a47;
+  --rule: #d9cfbc;
+}
+:root[data-paper="mist"] {
+  --paper: #eceeef;
+  --sheet: #f4f5f5;
+  --ink: #22262b;
+  --ink-soft: #5f6670;
+  --rule: #cfd4d8;
+  --gold: #9a7a3c;
+}
+:root[data-paper="light"] body {
+  background-image:
+    var(--grain),
+    radial-gradient(
+      ellipse at center,
+      transparent 60%,
+      color-mix(in srgb, #7a5a2e 7%, transparent) 100%
+    );
+}
+:root[data-paper="mist"] body {
+  background-image:
+    var(--grain), var(--fibers),
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      color-mix(in srgb, #3c4652 12%, transparent) 100%
+    );
+}
+.papers {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+.paper-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.paper-chip[aria-pressed="true"] {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+.swatch {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+}
+.paper-cream .swatch {
+  background: #f3ead8;
+}
+.paper-light .swatch {
+  background: #fdfaf4;
+}
+.paper-mist .swatch {
+  background: #e6e9eb;
+}
+.welcome .papers {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.makety-head .papers {
+  float: right;
+}
+@media (max-width: 760px) {
+  .paper-name {
+    display: none;
+  }
+  .paper-chip {
+    padding: 0.2rem;
+  }
 }

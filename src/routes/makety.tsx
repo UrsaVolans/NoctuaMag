@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type LayoutName, type Story, LAYOUTS } from "~/components/Layouts";
+import { PaperSwitch } from "~/components/PaperSwitch";
 
 // Демо макетов на выдуманных текстах: показать, выбрать, поправить.
 export const Route = createFileRoute("/makety")({
@@ -191,6 +192,7 @@ function Makety() {
   return (
     <main className="makety">
       <header className="makety-head">
+        <PaperSwitch />
         <p className="kicker">Noctua · макеты полос</p>
         <h1 className="toc-title">Макеты полос</h1>
         <p className="note">
