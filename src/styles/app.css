@@ -9,6 +9,7 @@
   --ink-soft: #6b5a47;
   --gold: #b8892f;
   --rule: #cbbfa6;
+  --spark: #fff8e6;
   --head: "Prata", Georgia, serif;
   --text: "Literata Variable", Georgia, serif;
 }
@@ -1136,4 +1137,90 @@ body {
   .curl {
     transition: none;
   }
+}
+
+/* ——— Звёздная карта связей на бумаге ——— */
+.links .chart,
+.page.end .chart {
+  display: block;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  background: none;
+  border: 0;
+  margin: 0;
+}
+.page.end .art-foot {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px double var(--ink);
+}
+.page.end .links {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page.end .chart {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+.chart .orbits ellipse {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 6;
+}
+.chart .star .glint {
+  fill: var(--gold);
+}
+.chart .star.center .glint {
+  fill: var(--ink);
+}
+.chart .star.in .glint {
+  fill: color-mix(in srgb, var(--gold) 55%, var(--paper));
+}
+.chart .star text {
+  font-family: var(--head);
+  font-style: normal;
+  font-size: 17px;
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  letter-spacing: 0.01em;
+}
+.chart .star.far text {
+  font-family: var(--text);
+  font-style: italic;
+  font-size: 13px;
+  fill: var(--ink-soft);
+}
+.chart .star.far .glint {
+  fill: color-mix(in srgb, var(--gold) 70%, var(--paper));
+}
+.chart .star:hover text {
+  fill: var(--gold);
+}
+.chart .star:hover .glint {
+  fill: var(--ink);
+}
+.chart .thread line {
+  stroke: var(--gold);
+  stroke-width: 1.1;
+}
+.chart .thread.faint line {
+  stroke-width: 0.7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --spark: #fffdf6;
+  }
+}
+
+.page.end .prevnext {
+  padding: 0 4.5rem;
 }
