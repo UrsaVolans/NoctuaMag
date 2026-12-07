@@ -132,7 +132,7 @@ function BreathingPicture() {
 const STARS = [
   { id: "a", x: 60, y: 60, t: "Сон о маяке" },
   { id: "b", x: 170, y: 35, t: "Колесо Года" },
-  { id: "c", x: 270, y: 90, t: "Эссе о терпении" },
+  { id: "c", x: 270, y: 90, t: "Эссе о терпении", side: true },
   { id: "d", x: 140, y: 140, t: "Книга о садах" },
   { id: "e", x: 330, y: 160, t: "Мысль у моря" },
 ];
@@ -169,7 +169,7 @@ function Constellation({ run }: { run: number }) {
     >
       <defs>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.2" result="b" />
+          <feGaussianBlur stdDeviation="1.1" result="b" />
           <feMerge>
             <feMergeNode in="b" />
             <feMergeNode in="SourceGraphic" />
@@ -179,10 +179,24 @@ function Constellation({ run }: { run: number }) {
       <g key={`${run}-${wave}`}>
         {threads.map((t, i) => {
           const delay = (t.on ? order++ : 3 + i * 0.2) * 0.55;
-          const dur = Math.max(0.6, t.len / 160);
+          const dur = Math.max(0.9, t.len / 110);
           return (
             <g key={i} className={t.on ? "thread on" : "thread"}>
+              {t.on && (
+                <linearGradient
+                  id={`silk-${i}`}
+                  gradientUnits="userSpaceOnUse"
+                  x1={t.from.x}
+                  y1={t.from.y}
+                  x2={t.to.x}
+                  y2={t.to.y}
+                >
+                  <stop offset="0" stopColor="#fff3d2" stopOpacity="0.95" />
+                  <stop offset="1" stopColor="#fff3d2" stopOpacity="0.3" />
+                </linearGradient>
+              )}
               <line
+                stroke={t.on ? `url(#silk-${i})` : undefined}
                 x1={t.from.x}
                 y1={t.from.y}
                 x2={t.to.x}
@@ -198,7 +212,7 @@ function Constellation({ run }: { run: number }) {
               />
               {t.on && (
                 <circle
-                  r="2.6"
+                  r="1.3"
                   className="comet"
                   filter="url(#glow)"
                   cx={t.from.x}
@@ -227,7 +241,11 @@ function Constellation({ run }: { run: number }) {
             r={s.id === active ? 5 : 3.2}
             filter="url(#glow)"
           />
-          <text x={s.x} y={s.y + 22} textAnchor="middle">
+          <text
+            x={"side" in s ? s.x + 10 : s.x}
+            y={"side" in s ? s.y + 3 : s.y + 22}
+            textAnchor={"side" in s ? "start" : "middle"}
+          >
             {s.t}
           </text>
         </g>
