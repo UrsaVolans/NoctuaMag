@@ -13,7 +13,7 @@ import { type Star, Constellation } from "./Constellation";
 import { InkTitle } from "./InkTitle";
 import { LivingPhoto } from "./LivingPhoto";
 
-type Mode = "scroll" | "pages";
+type Mode = "pages";
 type Issue = { title: string; order: string[]; folder?: string };
 
 const store = {
@@ -62,18 +62,11 @@ export function App() {
   const [issue, setIssue] = useState<Issue | null>(null);
   const [current, setCurrent] = useState<string | null>(null);
   const [tocOpen, setTocOpen] = useState(true);
-  const [mode, setModeState] = useState<Mode>(() =>
-    store.get("noctua.mode") === "pages" ? "pages" : "scroll",
-  );
+  const mode: Mode = "pages";
   const [sort, setSort] = useState<"date" | "abc">(() =>
     store.get("noctua.sort") === "abc" ? "abc" : "date",
   );
   const fileInput = useRef<HTMLInputElement>(null);
-
-  const setMode = (m: Mode) => {
-    setModeState(m);
-    store.set("noctua.mode", m);
-  };
 
   const load = async (
     name: string,
@@ -157,6 +150,11 @@ export function App() {
         )}
         {error && <p className="error">Не получилось открыть: {error}</p>}
         <p className="fine">
+          Если браузер спросит «Upload files to this site?» — это стандартная надпись обычного
+          выбора папки: файлы остаются на твоём устройстве и никуда не отправляются. В Chrome окно
+          честнее: «разрешить просматривать».
+        </p>
+        <p className="fine">
           Заметки читаются только в этом браузере: они не загружаются на сервер и не сохраняются.
           Доступ — только на чтение.
         </p>
@@ -175,14 +173,6 @@ export function App() {
         <button type="button" onClick={() => setTocOpen((v) => !v)}>
           {tocOpen ? "Читать" : "Оглавление"}
         </button>
-        <div className="switch" role="group" aria-label="Как читать">
-          <button type="button" aria-pressed={mode === "scroll"} onClick={() => setMode("scroll")}>
-            Прокрутка
-          </button>
-          <button type="button" aria-pressed={mode === "pages"} onClick={() => setMode("pages")}>
-            Листать
-          </button>
-        </div>
       </header>
       {tocOpen || !current ? (
         <Toc
@@ -413,7 +403,7 @@ function Reader({
       const f = vault.files.get((img.dataset.vaultSrc ?? "").normalize("NFC").toLowerCase());
       if (f) void f.file().then((file) => (img.src = toUrl(file)));
     }
-    if (art.pull && mode === "scroll") {
+    if (art.pull) {
       const ps = root.querySelectorAll(":scope > p");
       const at = ps[Math.min(3, ps.length - 1)];
       if (at && !root.querySelector(".pull")) {
@@ -519,16 +509,6 @@ function Reader({
     </footer>
   );
 
-  if (mode === "scroll") {
-    return (
-      <article className={`sheet scroll size-${size}`}>
-        {head}
-        {hero}
-        {body}
-        {footer}
-      </article>
-    );
-  }
   const coverless = !hero && size !== "short";
   return (
     <Pager
@@ -577,6 +557,7 @@ function Pager({
   const [dim, setDim] = useState({ w: 0, h: 0 });
   const [bodyPages, setBodyPages] = useState(1);
   const [page, setPage] = useState(0);
+  const [turning, setTurning] = useState<"next" | "prev" | null>(null);
   const gap = 40;
   const cols = dim.w >= 1100 ? 3 : dim.w >= 680 ? 2 : 1;
   const colW = (dim.w + gap) / cols - gap;
@@ -609,7 +590,7 @@ function Pager({
   }, [dim.w, dim.h, flow]);
 
   const total = (cover ? 1 : 0) + (flow ? bodyPages : 0) + 1;
-  const turn = useCallback(
+  const step = useCallback(
     (d: number) => {
       setPage((p) => {
         const n = p + d;
@@ -626,6 +607,24 @@ function Pager({
     },
     [total, onPrev, onNext],
   );
+  const busy = useRef(false);
+  const turn = useCallback(
+    (d: number) => {
+      if (busy.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        step(d);
+        return;
+      }
+      busy.current = true;
+      setTurning(d > 0 ? "next" : "prev");
+      setTimeout(() => step(d), 260);
+      setTimeout(() => {
+        setTurning(null);
+        busy.current = false;
+      }, 820);
+    },
+    [step],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -639,7 +638,7 @@ function Pager({
   const startX = useRef<number | null>(null);
   return (
     <div
-      className={`pager size-${size}`}
+      className={`pager size-${size}${turning ? ` turning-${turning}` : ""}`}
       onPointerDown={(e) => (startX.current = e.clientX)}
       onPointerUp={(e) => {
         if (startX.current === null) return;
@@ -671,6 +670,21 @@ function Pager({
           </section>
         </div>
       </div>
+      <div className="sweep" aria-hidden="true" />
+      <button
+        type="button"
+        className="curl curl-next"
+        aria-label="Перевернуть страницу"
+        onClick={() => turn(1)}
+      />
+      {(page > 0 || onPrev) && (
+        <button
+          type="button"
+          className="curl curl-prev"
+          aria-label="Назад"
+          onClick={() => turn(-1)}
+        />
+      )}
       <div className="pageno">
         <button type="button" aria-label="Назад" onClick={() => turn(-1)}>
           ‹
