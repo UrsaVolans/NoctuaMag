@@ -27,6 +27,8 @@ export type Vault = {
   files: Map<string, VFile>;
   byName: Map<string, string>;
   backlinks: Map<string, Set<string>>;
+  scanned: Set<string>;
+  byPath?: Map<string, VFile>;
 };
 
 const SKIP = new Set([".obsidian", ".trash", ".git", "node_modules", "Trash", ".DS_Store"]);
@@ -109,17 +111,14 @@ export function findFile(vault: Vault, raw: string): VFile | undefined {
 const WIKI = /!?\[\[([^\]\n]+?)\]\]/g;
 const MDLINK = /\[[^\]\n]*\]\(([^)\s]+\.md)\)/g;
 
-export async function buildVault(
-  name: string,
-  files: VFile[],
-  onProgress?: (done: number, total: number) => void,
-): Promise<Vault> {
+// Шаг 1 — мгновенно: оглавление из одних имён файлов, без чтения текста.
+export function indexVault(name: string, files: VFile[]): Vault {
   const notes = new Map<string, Note>();
   const byName = new Map<string, string>();
   const fileMap = new Map<string, VFile>();
-  const md = files.filter((f) => /\.md$/i.test(f.name));
   for (const f of files) fileMap.set(f.name.normalize("NFC").toLowerCase(), f);
-  for (const f of md) {
+  for (const f of files) {
+    if (!/\.md$/i.test(f.name)) continue;
     const n: Note = {
       path: f.path,
       title: stem(f.name),
@@ -132,60 +131,74 @@ export async function buildVault(
     notes.set(f.path, n);
     if (!byName.has(key(n.title))) byName.set(key(n.title), f.path);
   }
-  const raw = new Map<string, string[]>();
-  const rawBody = new Map<string, string[]>();
-  let done = 0;
-  const BATCH = 24;
-  for (let i = 0; i < md.length; i += BATCH) {
-    await Promise.all(
-      md.slice(i, i + BATCH).map(async (f) => {
-        const file = await f.file();
-        const text = await file.text();
-        const n = notes.get(f.path)!;
-        n.mtime = file.lastModified || n.mtime;
-        const { data, body } = splitFrontmatter(text);
-        n.aliases = asList(data.aliases);
-        if (data.created) n.created = String(data.created).slice(0, 10);
-        const inBody: string[] = [];
-        for (const m of body.replace(/%%[\s\S]*?%%/g, "").matchAll(WIKI)) inBody.push(m[1]);
-        for (const m of body.matchAll(MDLINK)) inBody.push(decodeURIComponent(m[1]));
-        const fm: string[] = [];
-        for (const m of `${asList(data.up).join(" ")} ${asList(data.related).join(" ")}`.matchAll(
-          WIKI,
-        ))
-          fm.push(m[1]);
-        rawBody.set(f.path, inBody);
-        raw.set(f.path, [...inBody, ...fm]);
-        done++;
-      }),
-    );
-    onProgress?.(done, md.length);
+  const byPath = new Map(files.map((f) => [f.path, f] as const));
+  return { name, notes, files: fileMap, byName, backlinks: new Map(), scanned: new Set(), byPath };
+}
+
+// Разбор одной заметки: даты, псевдонимы, связи. Текст не сохраняется.
+export async function scanNote(vault: Vault, path: string): Promise<void> {
+  if (vault.scanned.has(path)) return;
+  const n = vault.notes.get(path);
+  const f = vault.byPath?.get(path) ?? [...vault.files.values()].find((x) => x.path === path);
+  if (!n || !f) return;
+  vault.scanned.add(path);
+  const file = await f.file();
+  const text = await file.text();
+  n.mtime = file.lastModified || n.mtime;
+  const { data, body } = splitFrontmatter(text);
+  n.aliases = asList(data.aliases);
+  for (const al of n.aliases) if (!vault.byName.has(key(al))) vault.byName.set(key(al), n.path);
+  if (data.created) n.created = String(data.created).slice(0, 10);
+  const inBody: string[] = [];
+  for (const m of body.replace(/%%[\s\S]*?%%/g, "").matchAll(WIKI)) inBody.push(m[1]);
+  for (const m of body.matchAll(MDLINK)) inBody.push(decodeURIComponent(m[1]));
+  const fm: string[] = [];
+  for (const m of `${asList(data.up).join(" ")} ${asList(data.related).join(" ")}`.matchAll(WIKI))
+    fm.push(m[1]);
+  const out = new Set<string>();
+  const ord: string[] = [];
+  for (const r of inBody) {
+    const t = resolve(vault, r);
+    if (t && t !== path && !ord.includes(t)) ord.push(t);
   }
-  for (const n of notes.values()) {
-    for (const a of n.aliases) if (!byName.has(key(a))) byName.set(key(a), n.path);
+  for (const r of [...inBody, ...fm]) {
+    const t = resolve(vault, r);
+    if (t && t !== path) out.add(t);
   }
-  const backlinks = new Map<string, Set<string>>();
-  const v = { byName, notes };
-  for (const [path, list] of raw) {
-    const out = new Set<string>();
-    for (const r of list) {
-      const target = resolve(v, r);
-      if (target && target !== path) out.add(target);
-    }
-    const note = notes.get(path)!;
-    note.links = [...out];
-    const ord: string[] = [];
-    for (const r of rawBody.get(path) ?? []) {
-      const t = resolve(v, r);
-      if (t && t !== path && !ord.includes(t)) ord.push(t);
-    }
-    note.order = ord;
-    for (const t of out) {
-      if (!backlinks.has(t)) backlinks.set(t, new Set());
-      backlinks.get(t)!.add(path);
-    }
+  n.links = [...out];
+  n.order = ord;
+  for (const t of out) {
+    if (!vault.backlinks.has(t)) vault.backlinks.set(t, new Set());
+    vault.backlinks.get(t)!.add(path);
   }
-  return { name, notes, files: fileMap, byName, backlinks };
+}
+
+// Шаг 2 — тихо в фоне: разбираем остальные заметки пачками, уступая место
+// интерфейсу. Сначала — те, что сейчас нужнее (priority).
+export async function scanInBackground(
+  vault: Vault,
+  priority: () => string[],
+  onProgress: (done: number, total: number) => void,
+  signal: { stopped: boolean },
+): Promise<void> {
+  const all = [...vault.notes.keys()];
+  let i = 0;
+  const BATCH = 32;
+  while (!signal.stopped && vault.scanned.size < all.length) {
+    const batch: string[] = [];
+    for (const p of priority()) {
+      if (batch.length >= BATCH) break;
+      if (!vault.scanned.has(p) && vault.notes.has(p)) batch.push(p);
+    }
+    while (batch.length < BATCH && i < all.length) {
+      if (!vault.scanned.has(all[i]) && !batch.includes(all[i])) batch.push(all[i]);
+      i++;
+    }
+    if (!batch.length) break;
+    await Promise.all(batch.map((p) => scanNote(vault, p).catch(() => undefined)));
+    onProgress(vault.scanned.size, all.length);
+    await new Promise((r) => setTimeout(r, 0));
+  }
 }
 
 export function rubricOf(path: string): string {
