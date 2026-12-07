@@ -7,13 +7,17 @@ export const Route = createFileRoute("/makety")({
   component: Makety,
 });
 
-const U = (id: string) => `https://images.unsplash.com/photo-${id}?w=1600&q=70&fm=jpg&fit=crop`;
+const U = (id: string, w = 1600, h?: number) =>
+  `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}` : ""}&q=70&fm=jpg&fit=crop`;
 const IMG = {
   forest: U("1769006352025-1a429e69398f"),
   book: U("1692835059682-65bc789cd88c"),
   night: U("1652811231425-8b6f2a720989"),
   sea: U("1517078755283-57f3738bd05c"),
   field: U("1691061128529-c655a846cdd7"),
+  fieldTall: U("1691061128529-c655a846cdd7", 900, 1300),
+  bookTall: U("1692835059682-65bc789cd88c", 900, 1250),
+  seaTall: U("1517078755283-57f3738bd05c", 900, 1300),
 };
 
 const P = (...ps: string[]) => ps.map((p) => `<p>${p}</p>`).join("");
@@ -97,8 +101,16 @@ const STORIES: { name: LayoutName; title: string; when: string; s: Story }[] = [
       lead: "Неделя, когда я фотографировала только то, что молчит.",
       images: [
         { src: IMG.sea, alt: "Деревья в воде и тумане", caption: "Остров в заливе, восемь утра." },
-        { src: IMG.field, alt: "Дом в тумане", caption: "Дом, который виден только наполовину." },
-        { src: IMG.book, alt: "Книга и свеча", caption: "Вечер. Страница, на которой я уснула." },
+        {
+          src: IMG.fieldTall,
+          alt: "Дом в тумане",
+          caption: "Дом, который виден только наполовину.",
+        },
+        {
+          src: IMG.bookTall,
+          alt: "Книга и свеча",
+          caption: "Вечер. Страница, на которой я уснула.",
+        },
         { src: IMG.night, alt: "Звёзды над горой", caption: "Небо, которое никуда не спешит." },
       ],
     },
@@ -114,9 +126,17 @@ const STORIES: { name: LayoutName; title: string; when: string; s: Story }[] = [
       lead: "Неделя, когда я фотографировала только то, что молчит.",
       images: [
         { src: IMG.sea, alt: "Деревья в воде и тумане", caption: "Остров в заливе, восемь утра." },
-        { src: IMG.field, alt: "Дом в тумане", caption: "Дом, который виден только наполовину." },
-        { src: IMG.book, alt: "Книга и свеча", caption: "Вечер. Страница, на которой я уснула." },
+        {
+          src: IMG.fieldTall,
+          alt: "Дом в тумане",
+          caption: "Дом, который виден только наполовину.",
+        },
         { src: IMG.night, alt: "Звёзды над горой", caption: "Небо, которое никуда не спешит." },
+        {
+          src: IMG.bookTall,
+          alt: "Книга и свеча",
+          caption: "Вечер. Страница, на которой я уснула.",
+        },
       ],
     },
   },
@@ -130,9 +150,12 @@ const STORIES: { name: LayoutName; title: string; when: string; s: Story }[] = [
       date: "20 ноября 2026",
       lead: "Неделя, когда я фотографировала только то, что молчит.",
       images: [
-        { src: IMG.sea, alt: "Деревья в воде и тумане", caption: "Остров в заливе, восемь утра." },
         { src: IMG.field, alt: "Дом в тумане", caption: "Дом, который виден только наполовину." },
-        { src: IMG.book, alt: "Книга и свеча", caption: "Вечер. Страница, на которой я уснула." },
+        {
+          src: IMG.bookTall,
+          alt: "Книга и свеча",
+          caption: "Вечер. Страница, на которой я уснула.",
+        },
         { src: IMG.night, alt: "Звёзды над горой", caption: "Небо, которое никуда не спешит." },
       ],
     },
