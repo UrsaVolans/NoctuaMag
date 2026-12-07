@@ -1643,3 +1643,190 @@ body {
     font-size: 2.6cqw;
   }
 }
+
+/* ——— Фото-макеты: главный кадр, лента, пара ——— */
+.lay figure {
+  margin: 0;
+}
+.lay figcaption,
+.plead-cap,
+.pstrip-caps,
+.ppair-caps {
+  font-size: 0.78em;
+  line-height: 1.35;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.lay figcaption b,
+.plead-cap b,
+.pstrip-caps b,
+.ppair-caps b {
+  font-family: var(--head);
+  font-style: normal;
+  color: var(--gold);
+  margin-right: 0.3em;
+}
+.lay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Главный кадр: в обрез слева, ~62% ширины; справа текст и три одинаковых детали */
+.lay-plead {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 62% 1fr;
+}
+.plead-main {
+  position: relative;
+  height: 100%;
+}
+.plead-main .living,
+.plead-main .living canvas,
+.plead-main .living img {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+}
+.plead-side {
+  padding: 4cqw 4cqw 4cqw 3.5cqw;
+  display: flex;
+  flex-direction: column;
+}
+.lay-plead .headline {
+  font-size: 4.2cqw;
+  line-height: 1;
+}
+.lay-plead .lead {
+  font-size: 1.5cqw;
+}
+.plead-thumbs {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2cqw;
+}
+.plead-thumbs img {
+  aspect-ratio: 3 / 4;
+  height: auto;
+}
+.plead-thumbs figcaption {
+  margin-top: 0.6cqw;
+}
+.plead-cap {
+  margin: 1.6cqw 0 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.8cqw;
+}
+
+/* Лента: одна линия взгляда, кадры одной высоты, ширина по ритму */
+.lay-pstrip {
+  display: flex;
+  flex-direction: column;
+}
+.pstrip-head {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 4cqw;
+  align-items: end;
+  margin-bottom: 3cqw;
+}
+.lay-pstrip .headline {
+  font-size: 5.4cqw;
+  line-height: 0.98;
+  margin: 0;
+}
+.lay-pstrip .lead {
+  font-size: 1.6cqw;
+  margin: 0;
+  border-left: 1px solid var(--rule);
+  padding-left: 2cqw;
+}
+.pstrip-row,
+.pstrip-caps {
+  display: grid;
+  grid-template-columns: 1fr 1.9fr 1fr 1fr;
+  gap: 1.2cqw;
+}
+.pstrip-row {
+  flex: 1;
+  min-height: 0;
+}
+.pstrip-row figure {
+  overflow: hidden;
+}
+.pstrip-caps {
+  list-style: none;
+  padding: 0;
+  margin: 1cqw 0 0;
+}
+
+/* Пара и деталь: два кадра встречаются в центре, третий — маленькая деталь */
+.lay-ppair {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 55% 45%;
+}
+.ppair-a {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+}
+.ppair-a .living,
+.ppair-a .living canvas,
+.ppair-a .living img {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+}
+.ppair-b {
+  grid-column: 2;
+  grid-row: 2;
+  overflow: hidden;
+}
+.ppair-head {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 4cqw 4.5cqw 2cqw 3.5cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.lay-ppair .headline {
+  font-size: 4.8cqw;
+  line-height: 0.98;
+}
+.lay-ppair .lead {
+  font-size: 1.5cqw;
+}
+.ppair-foot {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 2.5cqw 3.5cqw 4cqw 4.5cqw;
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 2.5cqw;
+  align-items: end;
+}
+.ppair-c img {
+  aspect-ratio: 1;
+  height: auto;
+}
+.ppair-caps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9cqw;
+}
