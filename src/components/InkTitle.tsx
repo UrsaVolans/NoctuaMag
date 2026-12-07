@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef } from "react";
 
 // Заголовок проступает чернилами: рваный край, размытие, потом резкость.
+// С `once` чернила проступают только у первого заголовка за визит: когда
+// листаешь, одинаковая анимация на каждой статье утомляет (правило проекта).
+let inkedThisVisit = false;
+
 export function InkTitle({
+  once = false,
   children,
   as = "h1",
   className,
@@ -9,6 +14,7 @@ export function InkTitle({
   children: React.ReactNode;
   as?: "h1" | "h2";
   className?: string;
+  once?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
   const disp = useRef<SVGFEDisplacementMapElement>(null);
@@ -17,11 +23,12 @@ export function InkTitle({
   useEffect(() => {
     const h = el.current;
     if (!h) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if ((once && inkedThisVisit) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       h.style.filter = "none";
       h.style.opacity = "1";
       return;
     }
+    if (once) inkedThisVisit = true;
     const start = performance.now();
     let raf = 0;
     const tick = (now: number) => {
@@ -36,7 +43,7 @@ export function InkTitle({
     h.style.filter = `url(#ink-${id})`;
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [id, children]);
+  }, [id, children, once]);
   const Tag = as;
   return (
     <>

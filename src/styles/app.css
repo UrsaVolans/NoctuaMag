@@ -1224,3 +1224,56 @@ body {
 .page.end .prevnext {
   padding: 0 4.5rem;
 }
+
+/* Картинки внутри статьи тоже живые: медленно дышат, по ним скользит свет */
+.body figure {
+  position: relative;
+  overflow: hidden;
+}
+.body figure img {
+  animation: breathe-img 22s ease-in-out infinite alternate;
+  transform-origin: 50% 60%;
+}
+.body figure:nth-of-type(2n) img {
+  animation-duration: 27s;
+  animation-direction: alternate-reverse;
+  transform-origin: 40% 40%;
+}
+.body figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 248, 228, 0.28) 50%,
+    transparent 65%
+  );
+  background-size: 300% 100%;
+  animation: glint-img 14s ease-in-out infinite;
+  mix-blend-mode: soft-light;
+}
+@keyframes breathe-img {
+  from {
+    transform: scale(1.01) translate(0, 0);
+  }
+  to {
+    transform: scale(1.07) translate(-1.2%, -0.8%);
+  }
+}
+@keyframes glint-img {
+  0%,
+  55% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .body figure img,
+  .body figure::after {
+    animation: none;
+  }
+}
