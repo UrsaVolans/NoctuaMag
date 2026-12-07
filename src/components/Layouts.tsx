@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { LivingPhoto } from "./LivingPhoto";
 
 // Шесть макетов полосы. Каждый получает одну и ту же «статью», но раскладывает
@@ -144,51 +145,110 @@ export function PhotoEssay({ s }: { s: Story }) {
 
 // Фото-макеты по правилам фоторазворота: один главный кадр минимум в 2–2,5 раза
 // крупнее остальных, общая линия взгляда, подписи одной ширины касаются снимков.
+// Формат кадра (вертикаль/горизонталь) учитывается: кадры не режутся «под
+// ячейку», а ячейки подстраиваются под кадры.
 type Img = { src: string; alt: string; caption?: string };
-const Cap = ({ n, im }: { n: number; im: Img }) =>
-  im.caption ? (
-    <figcaption>
-      <b>{n}</b> {im.caption}
-    </figcaption>
-  ) : null;
+
+function useAspects(imgs: Img[]): number[] | null {
+  const [asp, setAsp] = useState<number[] | null>(null);
+  const key = imgs.map((i) => i.src).join("|");
+  useEffect(() => {
+    let alive = true;
+    Promise.all(
+      imgs.map(
+        (im) =>
+          new Promise<number>((res) => {
+            const el = new Image();
+            el.onload = () => res(el.naturalWidth / el.naturalHeight || 1.5);
+            el.onerror = () => res(1.5);
+            el.src = im.src;
+          }),
+      ),
+    ).then((a) => alive && setAsp(a));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return asp;
+}
+
+const isPortrait = (a: number) => a < 0.95;
+
+// Ряд кадров одной высоты: ширина каждого — по его пропорциям, без обрезки.
+function Row({ imgs, asp, start = 1 }: { imgs: Img[]; asp: number[]; start?: number }) {
+  return (
+    <div className="jrow">
+      {imgs.map((im, i) => (
+        <figure key={im.src} style={{ flexGrow: asp[i], flexBasis: 0 }}>
+          <img src={im.src} alt={im.alt} style={{ aspectRatio: String(asp[i]) }} />
+          {im.caption && (
+            <figcaption>
+              <b>{start + i}</b> {im.caption}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+const Main = ({ im }: { im: Img }) => (
+  <figure className="pmain">
+    <LivingPhoto src={im.src} alt={im.alt} ratio="auto" caption={false} />
+  </figure>
+);
 
 export function PhotoLead({ s }: { s: Story }) {
-  const [first, ...rest] = s.images ?? [];
-  return (
-    <article className="lay lay-plead">
-      {first && (
-        <figure className="plead-main">
-          <LivingPhoto src={first.src} alt={first.alt} ratio="auto" caption={false} />
-        </figure>
-      )}
+  const imgs = s.images ?? [];
+  const asp = useAspects(imgs);
+  if (!asp || !imgs.length) return <article className="lay" />;
+  const [first, ...rest] = imgs;
+  const land = !isPortrait(asp[0]);
+  const head = (
+    <>
+      <p className="kicker">{s.kicker}</p>
+      <h1 className="headline">{s.title}</h1>
+      {s.lead && <p className="lead">{s.lead}</p>}
+    </>
+  );
+  const cap1 = first.caption && (
+    <p className="plead-cap">
+      <b>1</b> {first.caption}
+    </p>
+  );
+  return land ? (
+    <article className="lay lay-plead land">
+      <Main im={first} />
+      <div className="plead-under">
+        <div className="plead-text">
+          {head}
+          {cap1}
+        </div>
+        <Row imgs={rest.slice(0, 3)} asp={asp.slice(1, 4)} start={2} />
+      </div>
+    </article>
+  ) : (
+    <article className="lay lay-plead port">
+      <Main im={first} />
       <div className="plead-side">
         <p className="folio">
           <span>Noctua</span>
           <span>{s.date}</span>
         </p>
-        <p className="kicker">{s.kicker}</p>
-        <h1 className="headline">{s.title}</h1>
-        {s.lead && <p className="lead">{s.lead}</p>}
-        <div className="plead-thumbs">
-          {rest.slice(0, 3).map((im, i) => (
-            <figure key={im.src}>
-              <img src={im.src} alt={im.alt} />
-              <Cap n={i + 2} im={im} />
-            </figure>
-          ))}
+        {head}
+        <div className="plead-bottom">
+          <Row imgs={rest.slice(0, 3)} asp={asp.slice(1, 4)} start={2} />
+          {cap1}
         </div>
-        {first?.caption && (
-          <p className="plead-cap">
-            <b>1</b> {first.caption}
-          </p>
-        )}
       </div>
     </article>
   );
 }
 
 export function PhotoStrip({ s }: { s: Story }) {
-  const imgs = s.images ?? [];
+  const imgs = (s.images ?? []).slice(0, 4);
+  const asp = useAspects(imgs);
   return (
     <article className="lay lay-pstrip">
       <Folio s={s} />
@@ -199,56 +259,87 @@ export function PhotoStrip({ s }: { s: Story }) {
         </div>
         {s.lead && <p className="lead">{s.lead}</p>}
       </header>
-      <div className="pstrip-row">
-        {imgs.slice(0, 4).map((im, i) => (
-          <figure key={im.src} className={i === 1 ? "wide" : ""}>
-            <img src={im.src} alt={im.alt} />
-          </figure>
-        ))}
-      </div>
-      <ol className="pstrip-caps">
-        {imgs.slice(0, 4).map((im, i) => (
-          <li key={im.src} className={i === 1 ? "wide" : ""}>
-            <b>{i + 1}</b> {im.caption}
-          </li>
-        ))}
-      </ol>
+      {asp && <Row imgs={imgs} asp={asp} />}
     </article>
   );
 }
 
 export function PhotoPair({ s }: { s: Story }) {
-  const [a, b, c] = s.images ?? [];
+  const imgs = (s.images ?? []).slice(0, 3);
+  const asp = useAspects(imgs);
+  if (!asp || imgs.length < 2) return <article className="lay" />;
+  // Вертикальный кадр — в высокую колонку, горизонтальный — в широкую ячейку.
+  const order = imgs.map((im, i) => ({ im, a: asp[i], n: i + 1 }));
+  const tall = order.find((o) => isPortrait(o.a));
+  const others = order.filter((o) => o !== tall);
+  const caps = (
+    <ol className="ppair-caps">
+      {order.map((o) => (
+        <li key={o.im.src}>
+          <b>{o.n}</b> {o.im.caption}
+        </li>
+      ))}
+    </ol>
+  );
+  const head = (
+    <header className="ppair-head">
+      <p className="kicker">{s.kicker}</p>
+      <h1 className="headline">{s.title}</h1>
+      {s.lead && <p className="lead">{s.lead}</p>}
+    </header>
+  );
+  if (tall) {
+    const [wide, detail] = others;
+    return (
+      <article className="lay lay-ppair mixed">
+        <figure className="pp-tall">
+          <LivingPhoto src={tall.im.src} alt={tall.im.alt} ratio="auto" caption={false} />
+          <span className="pnum">{tall.n}</span>
+        </figure>
+        {wide && (
+          <figure className="pp-wide">
+            <img src={wide.im.src} alt={wide.im.alt} />
+            <span className="pnum">{wide.n}</span>
+          </figure>
+        )}
+        <div className="pp-text">
+          {head}
+          <div className="pp-foot">
+            {detail && (
+              <figure className="pp-detail">
+                <img
+                  src={detail.im.src}
+                  alt={detail.im.alt}
+                  style={{ aspectRatio: String(detail.a) }}
+                />
+              </figure>
+            )}
+            {caps}
+          </div>
+        </div>
+      </article>
+    );
+  }
+  const [a, b, c] = order;
   return (
     <article className="lay lay-ppair">
-      {a && (
-        <figure className="ppair-a">
-          <LivingPhoto src={a.src} alt={a.alt} ratio="auto" caption={false} />
-        </figure>
-      )}
-      {b && (
-        <figure className="ppair-b">
-          <img src={b.src} alt={b.alt} />
-        </figure>
-      )}
-      <header className="ppair-head">
-        <p className="kicker">{s.kicker}</p>
-        <h1 className="headline">{s.title}</h1>
-        {s.lead && <p className="lead">{s.lead}</p>}
-      </header>
+      <figure className="ppair-a">
+        <LivingPhoto src={a.im.src} alt={a.im.alt} ratio="auto" caption={false} />
+        <span className="pnum">1</span>
+      </figure>
+      <figure className="ppair-b">
+        <img src={b.im.src} alt={b.im.alt} />
+        <span className="pnum">2</span>
+      </figure>
+      {head}
       <div className="ppair-foot">
         {c && (
           <figure className="ppair-c">
-            <img src={c.src} alt={c.alt} />
+            <img src={c.im.src} alt={c.im.alt} style={{ aspectRatio: String(c.a) }} />
+            <span className="pnum">3</span>
           </figure>
         )}
-        <ol className="ppair-caps">
-          {[a, b, c].filter(Boolean).map((im, i) => (
-            <li key={im!.src}>
-              <b>{i + 1}</b> {im!.caption}
-            </li>
-          ))}
-        </ol>
+        {caps}
       </div>
     </article>
   );
