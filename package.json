@@ -11,12 +11,17 @@
     "format": "oxfmt ."
   },
   "dependencies": {
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource/prata": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
