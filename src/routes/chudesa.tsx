@@ -1,0 +1,247 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+
+// Демо «чудес»: чернила, дышащая картинка, созвездие связей, капля.
+export const Route = createFileRoute("/chudesa")({
+  component: Chudesa,
+});
+
+const calm = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function animate(ms: number, step: (t: number) => void) {
+  const start = performance.now();
+  const tick = (now: number) => {
+    const t = Math.min(1, (now - start) / ms);
+    step(1 - Math.pow(1 - t, 3));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function InkTitle({ text, run }: { text: string; run: number }) {
+  const disp = useRef<SVGFEDisplacementMapElement>(null);
+  const blur = useRef<SVGFEGaussianBlurElement>(null);
+  const turb = useRef<SVGFETurbulenceElement>(null);
+  const [op, setOp] = useState(0);
+  useEffect(() => {
+    if (calm()) {
+      disp.current?.setAttribute("scale", "0");
+      blur.current?.setAttribute("stdDeviation", "0");
+      setOp(1);
+      return;
+    }
+    turb.current?.setAttribute("seed", String(Math.floor(Math.random() * 100)));
+    animate(2600, (k) => {
+      disp.current?.setAttribute("scale", String(40 * (1 - k) + 1.2));
+      blur.current?.setAttribute("stdDeviation", String(6 * (1 - k)));
+      setOp(Math.min(1, k * 1.6));
+    });
+  }, [run]);
+  return (
+    <svg className="ink-title" viewBox="0 0 600 90" role="img" aria-label={text}>
+      <defs>
+        <filter id={`ink-${run}`} x="-10%" y="-40%" width="120%" height="180%">
+          <feTurbulence ref={turb} type="fractalNoise" baseFrequency="0.035" numOctaves="3" />
+          <feDisplacementMap ref={disp} in="SourceGraphic" scale="40" />
+          <feGaussianBlur ref={blur} stdDeviation="6" />
+        </filter>
+      </defs>
+      <text x="300" y="62" textAnchor="middle" filter={`url(#ink-${run})`} opacity={op}>
+        {text}
+      </text>
+    </svg>
+  );
+}
+
+function BreathingPicture() {
+  const box = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    if (calm()) return;
+    const onMove = (e: PointerEvent) => {
+      const r = box.current?.getBoundingClientRect();
+      if (!r) return;
+      setTilt({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
+    };
+    const onTilt = (e: DeviceOrientationEvent) => {
+      setTilt({ x: (e.gamma ?? 0) / 40, y: ((e.beta ?? 45) - 45) / 40 });
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("deviceorientation", onTilt);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("deviceorientation", onTilt);
+    };
+  }, []);
+  const layer = (depth: number) => ({
+    transform: `translate(${tilt.x * depth}px, ${tilt.y * depth * 0.6}px)`,
+  });
+  return (
+    <div className="picture" ref={box}>
+      <div className="kenburns">
+        <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="260" fill="#1d2440" />
+          <g style={layer(4)} className="layer">
+            {Array.from({ length: 40 }, (_, i) => (
+              <circle
+                key={i}
+                className="twinkle"
+                style={{ animationDelay: `${(i * 0.37) % 4}s` }}
+                cx={(i * 97) % 400}
+                cy={(i * 53) % 150}
+                r={i % 5 === 0 ? 1.6 : 0.9}
+                fill="#f3ead8"
+              />
+            ))}
+            <circle cx="300" cy="62" r="26" fill="#f3e4b8" />
+            <circle cx="311" cy="55" r="24" fill="#1d2440" />
+          </g>
+          <g style={layer(10)} className="layer">
+            <path d="M-20 200 Q 80 120 180 170 T 420 150 V 280 H -20 Z" fill="#2c3559" />
+          </g>
+          <g style={layer(18)} className="layer">
+            <path d="M-20 230 Q 120 170 240 215 T 420 200 V 280 H -20 Z" fill="#3a3f52" />
+            <g fill="#232633">
+              <path d="M70 215 l14 -46 l14 46 Z" />
+              <path d="M92 220 l10 -32 l10 32 Z" />
+              <path d="M330 208 l12 -40 l12 40 Z" />
+            </g>
+          </g>
+          <g style={layer(28)} className="layer">
+            <path d="M-20 260 Q 200 225 420 255 V 280 H -20 Z" fill="#17192a" />
+            <g className="owl-sil" fill="#0e0f1a" transform="translate(0 -22)">
+              <ellipse cx="210" cy="236" rx="11" ry="14" />
+              <path d="M200 225 l3 -8 l4 6 Z M220 225 l-3 -8 l-4 6 Z" />
+              <circle cx="206" cy="230" r="2.3" fill="#f3e4b8" className="blink" />
+              <circle cx="214" cy="230" r="2.3" fill="#f3e4b8" className="blink" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div className="dust" aria-hidden="true">
+        {Array.from({ length: 14 }, (_, i) => (
+          <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${i * 0.9}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const STARS = [
+  { id: "a", x: 60, y: 60, t: "Сон о маяке" },
+  { id: "b", x: 170, y: 35, t: "Колесо Года" },
+  { id: "c", x: 270, y: 90, t: "Эссе о терпении" },
+  { id: "d", x: 140, y: 140, t: "Книга о садах" },
+  { id: "e", x: 330, y: 160, t: "Мысль у моря" },
+];
+const LINKS: [string, string][] = [
+  ["a", "b"],
+  ["b", "c"],
+  ["a", "d"],
+  ["d", "c"],
+  ["c", "e"],
+];
+
+function Constellation({ run }: { run: number }) {
+  const [active, setActive] = useState("c");
+  const pos = Object.fromEntries(STARS.map((s) => [s.id, s]));
+  return (
+    <svg
+      key={run}
+      className="constellation"
+      viewBox="0 0 400 200"
+      role="img"
+      aria-label="Связи заметок как созвездие"
+    >
+      {LINKS.map(([p, q], i) => {
+        const on = p === active || q === active;
+        return (
+          <line
+            key={i}
+            className={`thread ${on ? "on" : ""}`}
+            style={{ animationDelay: `${i * 0.35}s` }}
+            x1={pos[p].x}
+            y1={pos[p].y}
+            x2={pos[q].x}
+            y2={pos[q].y}
+          />
+        );
+      })}
+      {STARS.map((s) => (
+        <g
+          key={s.id}
+          className={`star ${s.id === active ? "on" : ""}`}
+          onClick={() => setActive(s.id)}
+        >
+          <circle cx={s.x} cy={s.y} r="14" fill="transparent" />
+          <circle className="glint" cx={s.x} cy={s.y} r={s.id === active ? 5 : 3.2} />
+          <text x={s.x} y={s.y + 22} textAnchor="middle">
+            {s.t}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function InkDrops() {
+  const [drops, setDrops] = useState<{ id: number; x: number; y: number }[]>([]);
+  const add = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const d = { id: Date.now(), x: e.clientX - r.left, y: e.clientY - r.top };
+    setDrops((v) => [...v.slice(-6), d]);
+  };
+  return (
+    <div className="dropzone" onPointerDown={add}>
+      <svg width="0" height="0" aria-hidden="true">
+        <filter id="blot">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="14" />
+        </filter>
+      </svg>
+      {drops.map((d) => (
+        <span key={d.id} className="drop" style={{ left: d.x, top: d.y }} />
+      ))}
+      <p>Коснись бумаги</p>
+    </div>
+  );
+}
+
+function Chudesa() {
+  const [run, setRun] = useState(0);
+  return (
+    <main className="demo">
+      <header>
+        <p className="kicker">Noctua · демонстрация чудес</p>
+        <InkTitle text="Чернила проступают" run={run} />
+        <button type="button" onClick={() => setRun((v) => v + 1)}>
+          Ещё раз
+        </button>
+      </header>
+
+      <section>
+        <h2>Живая картинка</h2>
+        <p className="note">
+          Медленно дышит; на айпаде сдвигается за наклоном, на маке — за мышкой. Слои плывут с
+          разной скоростью — так работает «глубина».
+        </p>
+        <BreathingPicture />
+      </section>
+
+      <section>
+        <h2>Связи — созвездием</h2>
+        <p className="note">
+          Нити прорисовываются по очереди. Нажми на звезду — загорятся её связи.
+        </p>
+        <Constellation run={run} />
+      </section>
+
+      <section>
+        <h2>Чернильная капля</h2>
+        <p className="note">Так может отвечать касание ссылки.</p>
+        <InkDrops />
+      </section>
+    </main>
+  );
+}
