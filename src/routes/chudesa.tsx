@@ -146,37 +146,87 @@ const LINKS: [string, string][] = [
 
 function Constellation({ run }: { run: number }) {
   const [active, setActive] = useState("c");
+  const [wave, setWave] = useState(0);
   const pos = Object.fromEntries(STARS.map((s) => [s.id, s]));
+  const pick = (id: string) => {
+    setActive(id);
+    setWave((v) => v + 1);
+  };
+  // Нити тянутся от выбранной звезды к соседям; остальные — тусклым следом.
+  const threads = LINKS.map(([p, q]) => {
+    const on = p === active || q === active;
+    const [from, to] = q === active ? [pos[q], pos[p]] : [pos[p], pos[q]];
+    const len = Math.hypot(to.x - from.x, to.y - from.y);
+    return { on, from, to, len };
+  });
+  let order = 0;
   return (
     <svg
-      key={run}
       className="constellation"
       viewBox="0 0 400 200"
       role="img"
       aria-label="Связи заметок как созвездие"
     >
-      {LINKS.map(([p, q], i) => {
-        const on = p === active || q === active;
-        return (
-          <line
-            key={i}
-            className={`thread ${on ? "on" : ""}`}
-            style={{ animationDelay: `${i * 0.35}s` }}
-            x1={pos[p].x}
-            y1={pos[p].y}
-            x2={pos[q].x}
-            y2={pos[q].y}
-          />
-        );
-      })}
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g key={`${run}-${wave}`}>
+        {threads.map((t, i) => {
+          const delay = (t.on ? order++ : 3 + i * 0.2) * 0.55;
+          const dur = Math.max(0.6, t.len / 160);
+          return (
+            <g key={i} className={t.on ? "thread on" : "thread"}>
+              <line
+                x1={t.from.x}
+                y1={t.from.y}
+                x2={t.to.x}
+                y2={t.to.y}
+                filter={t.on ? "url(#glow)" : undefined}
+                style={
+                  {
+                    "--len": t.len,
+                    animationDelay: `${delay}s`,
+                    animationDuration: `${dur}s`,
+                  } as React.CSSProperties
+                }
+              />
+              {t.on && (
+                <circle
+                  r="2.6"
+                  className="comet"
+                  filter="url(#glow)"
+                  cx={t.from.x}
+                  cy={t.from.y}
+                  style={
+                    {
+                      "--dx": t.to.x - t.from.x,
+                      "--dy": t.to.y - t.from.y,
+                      animationDelay: `${delay}s`,
+                      animationDuration: `${dur}s`,
+                    } as React.CSSProperties
+                  }
+                />
+              )}
+            </g>
+          );
+        })}
+      </g>
       {STARS.map((s) => (
-        <g
-          key={s.id}
-          className={`star ${s.id === active ? "on" : ""}`}
-          onClick={() => setActive(s.id)}
-        >
-          <circle cx={s.x} cy={s.y} r="14" fill="transparent" />
-          <circle className="glint" cx={s.x} cy={s.y} r={s.id === active ? 5 : 3.2} />
+        <g key={s.id} className={`star ${s.id === active ? "on" : ""}`} onClick={() => pick(s.id)}>
+          <circle cx={s.x} cy={s.y} r="16" fill="transparent" />
+          <circle
+            className="glint"
+            cx={s.x}
+            cy={s.y}
+            r={s.id === active ? 5 : 3.2}
+            filter="url(#glow)"
+          />
           <text x={s.x} y={s.y + 22} textAnchor="middle">
             {s.t}
           </text>
