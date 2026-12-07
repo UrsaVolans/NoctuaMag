@@ -1297,3 +1297,349 @@ body {
     display: none;
   }
 }
+
+/* ——— Демо макетов ——— */
+.makety {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 6rem;
+}
+.makety-head {
+  border-bottom: 3px double var(--ink);
+  margin-bottom: 2.5rem;
+  padding-bottom: 1rem;
+}
+.spread-wrap {
+  margin: 0 0 3.5rem;
+}
+.spread-label {
+  font-family: var(--head);
+  font-size: 1.2rem;
+  margin: 0 0 0.6rem;
+}
+.spread-label em {
+  font-family: var(--text);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+.spread {
+  container-type: inline-size;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper) 70%, #fffaf0);
+  box-shadow:
+    0 1px 2px rgba(60, 40, 10, 0.12),
+    0 12px 30px -12px rgba(60, 40, 10, 0.35);
+}
+.lay {
+  position: absolute;
+  inset: 0;
+  padding: 4cqw 4.5cqw;
+  font-size: 1.45cqw;
+}
+.lay .folio {
+  font-size: 0.75em;
+  margin-bottom: 2.5cqw;
+}
+.lay .kicker {
+  font-size: 0.95em;
+}
+.lay .headline {
+  opacity: 1;
+  margin: 0.4cqw 0 1.2cqw;
+}
+.lay .body {
+  font-size: 1em;
+}
+.lay .lead {
+  font-style: italic;
+  line-height: 1.45;
+  margin: 0 0 1cqw;
+  text-wrap: pretty;
+}
+
+/* 1. Плакат */
+.lay-poster {
+  padding: 0;
+  color: #fbf6ea;
+}
+.lay-poster .living {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+.lay-poster .living canvas,
+.lay-poster .living img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  border: 0;
+}
+.poster-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 12, 8, 0.78) 0%,
+    rgba(15, 12, 8, 0.25) 45%,
+    transparent 70%
+  );
+}
+.poster-head {
+  position: absolute;
+  left: 5cqw;
+  right: 30cqw;
+  bottom: 5cqw;
+}
+.lay-poster .headline {
+  font-size: 7.4cqw;
+  line-height: 0.98;
+  color: #fffaf0;
+}
+.lay-poster .kicker {
+  color: #f0cd84;
+}
+.lay-poster .lead {
+  font-size: 1.9cqw;
+  color: #f4ecda;
+}
+.lay-poster .byline {
+  color: #d9ccb1;
+  font-size: 0.8em;
+  margin: 0;
+}
+
+/* 2. Асимметрия */
+.lay-asym {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  column-gap: 3.5cqw;
+}
+.asym-head {
+  border-right: 1px solid var(--rule);
+  padding-right: 3cqw;
+  display: flex;
+  flex-direction: column;
+}
+.lay-asym .headline {
+  font-size: 6.4cqw;
+  line-height: 0.95;
+  margin-top: auto;
+}
+.lay-asym .lead {
+  font-size: 1.7cqw;
+  margin-bottom: 0;
+}
+.asym-cols {
+  columns: 2;
+  column-gap: 3cqw;
+  column-fill: auto;
+  height: 100%;
+  overflow: hidden;
+  padding-top: 5.5cqw;
+}
+.asym-cols h3 {
+  font-size: 1.5em;
+}
+
+/* 3. Мысль на полосу */
+.lay-thought {
+  display: flex;
+  flex-direction: column;
+}
+.thought-core {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 10cqw;
+}
+.ornament {
+  color: var(--gold);
+  letter-spacing: 0.6em;
+  margin: 1.5cqw 0;
+}
+.thought-text {
+  font-family: var(--head);
+  font-size: 4.6cqw;
+  line-height: 1.18;
+  margin: 1.5cqw 0;
+  text-wrap: balance;
+}
+.thought-title {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 1.3em;
+}
+
+/* 4. Поля с пометками */
+.margins-grid {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  column-gap: 4cqw;
+  height: calc(100% - 5cqw);
+}
+.margins-main {
+  max-width: 46cqw;
+}
+.lay-margins .headline {
+  font-size: 4.8cqw;
+  line-height: 1;
+}
+.lay-margins .lead {
+  font-size: 1.6cqw;
+}
+.margins-side {
+  border-left: 1px solid var(--rule);
+  padding-left: 2.5cqw;
+  padding-top: 8cqw;
+}
+.margin-quote {
+  font-family: var(--head);
+  font-size: 2.4cqw;
+  line-height: 1.2;
+  margin: 0 0 3cqw;
+  border-top: 1px solid var(--ink);
+  padding-top: 1.5cqw;
+}
+.margin-note {
+  font-style: italic;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+  margin: 0 0 1.2cqw;
+}
+.margin-note span {
+  color: var(--gold);
+  font-style: normal;
+}
+
+/* 5. Фотоэссе */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 1.6cqw;
+  height: calc(100% - 5cqw);
+}
+.photo-head {
+  grid-column: 2 / 4;
+}
+.lay-photo .headline {
+  font-size: 4.4cqw;
+  line-height: 1;
+}
+.lay-photo .lead {
+  font-size: 1.5cqw;
+}
+.ph {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.ph img,
+.ph .living canvas,
+.ph .living img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: auto;
+}
+.ph .living {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ph figcaption {
+  font-size: 0.75em;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-top: 0.5cqw;
+}
+.ph-big {
+  grid-column: 1;
+  grid-row: 1 / 4;
+}
+.ph-0 {
+  grid-column: 2;
+  grid-row: 2 / 4;
+}
+.ph-1 {
+  grid-column: 3;
+  grid-row: 2;
+}
+.ph-2 {
+  grid-column: 3;
+  grid-row: 3;
+}
+.ph img {
+  animation: breathe-img 24s ease-in-out infinite alternate;
+}
+
+/* 6. Досье-список */
+.dossier-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 4cqw;
+  align-items: end;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 1.5cqw;
+  margin-bottom: 2.5cqw;
+}
+.dossier-head .kicker {
+  grid-column: 1 / -1;
+}
+.lay-dossier .headline {
+  font-size: 5cqw;
+  line-height: 1;
+  margin: 0;
+}
+.lay-dossier .lead {
+  font-size: 1.6cqw;
+  margin: 0;
+}
+.dossier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5cqw 3cqw;
+}
+.dossier-list li {
+  border-top: 1px solid var(--rule);
+  padding-top: 1cqw;
+}
+.d-num {
+  font-family: var(--head);
+  font-size: 3.6cqw;
+  color: var(--gold);
+  line-height: 1;
+}
+.dossier-list h3 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: 1.6em;
+  margin: 0.5cqw 0 0.4cqw;
+}
+.dossier-list p {
+  margin: 0;
+  line-height: 1.45;
+}
+@media (max-width: 700px) {
+  .spread {
+    aspect-ratio: 3 / 4;
+  }
+  .lay {
+    font-size: 2.6cqw;
+  }
+}

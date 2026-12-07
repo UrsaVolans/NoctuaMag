@@ -144,7 +144,7 @@ export function LivingPhoto({
       ) : (
         <canvas ref={canvas} role="img" aria-label={alt || "Иллюстрация"} />
       )}
-      {(alt || credit) && <figcaption>{credit ?? alt}</figcaption>}
+      {caption && (alt || credit) && <figcaption>{credit ?? alt}</figcaption>}
     </figure>
   );
 }
