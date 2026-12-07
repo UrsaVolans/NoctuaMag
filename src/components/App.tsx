@@ -3,10 +3,12 @@ import { type Article, renderNote } from "~/lib/render";
 import {
   type Note,
   type Vault,
-  buildVault,
   filesFromHandle,
   filesFromList,
+  indexVault,
   rubricOf,
+  scanInBackground,
+  scanNote,
   splitTitle,
 } from "~/lib/vault";
 import { type FarStar, type Star, Constellation } from "./Constellation";
@@ -67,6 +69,18 @@ export function App() {
     store.get("noctua.sort") === "abc" ? "abc" : "date",
   );
   const fileInput = useRef<HTMLInputElement>(null);
+  const [scan, setScan] = useState<[number, number] | null>(null);
+  const prio = useRef<string[]>([]);
+  const stopScan = useRef({ stopped: false });
+  useEffect(() => {
+    prio.current = [...(current ? [current] : []), ...(issue?.order ?? [])];
+  }, [current, issue]);
+  const scanDone = !!scan && scan[0] >= scan[1];
+  useEffect(() => {
+    if (scanDone && vault && issue?.folder !== undefined)
+      setIssue(folderIssue(vault, issue.folder, sort));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanDone]);
 
   const load = async (
     name: string,
@@ -76,10 +90,26 @@ export function App() {
     setProgress([0, 0]);
     try {
       const files = await getFiles();
-      const v = await buildVault(name, files, (d, t) => setProgress([d, t]));
+      const v = indexVault(name, files);
       setVault(v);
       setIssue(folderIssue(v, "", sort));
       setTocOpen(true);
+      stopScan.current.stopped = true;
+      const sig = { stopped: false };
+      stopScan.current = sig;
+      let last = 0;
+      void scanInBackground(
+        v,
+        () => prio.current,
+        (d, t) => {
+          const now = performance.now();
+          if (d === t || now - last > 400) {
+            last = now;
+            setScan([d, t]);
+          }
+        },
+        sig,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -169,6 +199,11 @@ export function App() {
           Noctua
         </button>
         <span className="issue-name">{issue?.title}</span>
+        {scan && scan[0] < scan[1] && (
+          <span className="scan" title="Связи между заметками собираются в фоне, читать уже можно">
+            ✦ собираю созвездия · {scan[0]} / {scan[1]}
+          </span>
+        )}
         <span className="spacer" />
         <button type="button" onClick={() => setTocOpen((v) => !v)}>
           {tocOpen ? "Читать" : "Оглавление"}
@@ -197,6 +232,7 @@ export function App() {
           path={current}
           issue={issue!}
           mode={mode}
+          scanned={scan?.[0] ?? 0}
           onGo={go}
           onIssue={(i) => setIssue(i)}
         />
@@ -353,6 +389,7 @@ function Reader({
   path,
   issue,
   mode,
+  scanned,
   onGo,
   onIssue,
 }: {
@@ -360,6 +397,7 @@ function Reader({
   path: string;
   issue: Issue;
   mode: Mode;
+  scanned: number;
   onGo: (p: string) => void;
   onIssue: (i: Issue) => void;
 }) {
@@ -373,12 +411,15 @@ function Reader({
   useEffect(() => {
     let alive = true;
     (async () => {
-      const f = [...vault.files.values()].find((x) => x.path === path);
+      const f = vault.byPath?.get(path);
       if (!f) {
         setErr("Заметка не найдена");
         return;
       }
       const text = await (await f.file()).text();
+      await scanNote(vault, path);
+      const n0 = vault.notes.get(path);
+      if (n0) await Promise.all(n0.links.slice(0, 10).map((l) => scanNote(vault, l)));
       if (!alive) return;
       const a = renderNote(text, vault);
       setArt(a);
@@ -505,7 +546,12 @@ function Reader({
     <footer className="art-foot">
       {stars.length > 0 && (
         <section className="links">
-          <p className="kicker">Связи</p>
+          <p className="kicker">
+            Связи
+            {scanned < vault.notes.size && (
+              <span className="scan-hint"> · созвездие ещё дособирается</span>
+            )}
+          </p>
           <Constellation center={path} stars={stars} far={far} onPick={onGo} />
         </section>
       )}

@@ -1273,3 +1273,27 @@ body {
     animation: none;
   }
 }
+
+.scan {
+  font-size: 0.75rem;
+  color: var(--gold);
+  font-style: italic;
+  white-space: nowrap;
+  animation: scan-pulse 2.4s ease-in-out infinite;
+}
+.scan-hint {
+  color: var(--ink-soft);
+  font-variant: normal;
+  letter-spacing: 0;
+  font-style: italic;
+}
+@keyframes scan-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 640px) {
+  .scan {
+    display: none;
+  }
+}
