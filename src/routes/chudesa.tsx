@@ -175,6 +175,21 @@ function Constellation({ run }: { run: number }) {
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
+        <filter id="spark" x="-200%" y="-200%" width="500%" height="500%">
+          <feGaussianBlur stdDeviation="3.2" result="wide" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="near" />
+          <feMerge>
+            <feMergeNode in="wide" />
+            <feMergeNode in="wide" />
+            <feMergeNode in="near" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffe6a8" stopOpacity="0" />
+          <stop offset="0.7" stopColor="#ffe9b8" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#fffdf4" stopOpacity="1" />
+        </linearGradient>
       </defs>
       <g key={`${run}-${wave}`}>
         {threads.map((t, i) => {
@@ -211,12 +226,8 @@ function Constellation({ run }: { run: number }) {
                 }
               />
               {t.on && (
-                <circle
-                  r="1.3"
+                <g
                   className="comet"
-                  filter="url(#glow)"
-                  cx={t.from.x}
-                  cy={t.from.y}
                   style={
                     {
                       "--dx": t.to.x - t.from.x,
@@ -225,7 +236,18 @@ function Constellation({ run }: { run: number }) {
                       animationDuration: `${dur}s`,
                     } as React.CSSProperties
                   }
-                />
+                >
+                  <g
+                    transform={`translate(${t.from.x} ${t.from.y}) rotate(${(Math.atan2(t.to.y - t.from.y, t.to.x - t.from.x) * 180) / Math.PI})`}
+                    filter="url(#spark)"
+                  >
+                    <path
+                      d="M2.2 0 C2.2 -1.7 0.4 -2 -1.6 -1.3 L-28 0 L-1.6 1.3 C0.4 2 2.2 1.7 2.2 0 Z"
+                      fill="url(#tail)"
+                    />
+                    <circle r="2" fill="#ffffff" />
+                  </g>
+                </g>
               )}
             </g>
           );
