@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChudesaRouteImport } from './routes/chudesa'
 import { Route as HealthzRouteImport } from './routes/healthz'
+import { Route as MaketyRouteImport } from './routes/makety'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const HealthzRoute = HealthzRouteImport.update({
   path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MaketyRoute = MaketyRouteImport.update({
+  id: '/makety',
+  path: '/makety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
+  '/makety': typeof MaketyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
+  '/makety': typeof MaketyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
+  '/makety': typeof MaketyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chudesa' | '/healthz'
+  fullPaths: '/' | '/chudesa' | '/healthz' | '/makety'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chudesa' | '/healthz'
-  id: '__root__' | '/' | '/chudesa' | '/healthz'
+  to: '/' | '/chudesa' | '/healthz' | '/makety'
+  id: '__root__' | '/' | '/chudesa' | '/healthz' | '/makety'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChudesaRoute: typeof ChudesaRoute
   HealthzRoute: typeof HealthzRoute
+  MaketyRoute: typeof MaketyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/makety': {
+      id: '/makety'
+      path: '/makety'
+      fullPath: '/makety'
+      preLoaderRoute: typeof MaketyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChudesaRoute: ChudesaRoute,
   HealthzRoute: HealthzRoute,
+  MaketyRoute: MaketyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
