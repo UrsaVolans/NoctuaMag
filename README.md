@@ -7,7 +7,7 @@
 
 ```sh
 bun install
-bun run dev      # http://localhost:3000
+bun run dev      # http://localhost:3001 (3000 занят другим проектом)
 ```
 
 Продакшн: `bun run build && bun run start`. Деплой — Dokploy собирает `main` по `Dockerfile`.
