@@ -9,7 +9,7 @@ import {
   rubricOf,
   splitTitle,
 } from "~/lib/vault";
-import { type Star, Constellation } from "./Constellation";
+import { type FarStar, type Star, Constellation } from "./Constellation";
 import { InkTitle } from "./InkTitle";
 import { LivingPhoto } from "./LivingPhoto";
 
@@ -434,12 +434,27 @@ function Reader({
   const next = idx >= 0 && idx < issue.order.length - 1 ? issue.order[idx + 1] : undefined;
   const size = art.words < 120 ? "short" : art.words < 900 ? "medium" : "long";
   const back = vault.backlinks.get(path) ?? new Set<string>();
-  const ids = [...new Set([...note.links, ...back])].slice(0, 12);
+  const ids = [...new Set([...note.links, ...back])].slice(0, 10);
   const stars: Star[] = ids.map((id) => ({
     id,
     label: splitTitle(vault.notes.get(id)?.title ?? id).title,
     kind: note.links.includes(id) ? (back.has(id) ? "both" : "out") : "in",
   }));
+  const seen = new Set<string>([path, ...ids]);
+  const far: FarStar[] = [];
+  for (const id of ids) {
+    const n2 = vault.notes.get(id);
+    if (!n2) continue;
+    const around = [...n2.links, ...(vault.backlinks.get(id) ?? [])];
+    let k = 0;
+    for (const x of around) {
+      if (k >= 2 || far.length >= 16) break;
+      if (seen.has(x) || !vault.notes.has(x)) continue;
+      seen.add(x);
+      far.push({ id: x, parent: id, label: splitTitle(vault.notes.get(x)!.title).title });
+      k++;
+    }
+  }
   const asIssue =
     note.order.length >= 4
       ? () => onIssue({ title: splitTitle(note.title).title, order: note.order })
@@ -489,7 +504,7 @@ function Reader({
       {stars.length > 0 && (
         <section className="links">
           <p className="kicker">Связи</p>
-          <Constellation center={path} stars={stars} onPick={onGo} />
+          <Constellation center={path} stars={stars} far={far} onPick={onGo} />
         </section>
       )}
       <nav className="prevnext">
