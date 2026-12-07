@@ -36,11 +36,13 @@ export function LivingPhoto({
   alt,
   ratio = "3 / 2",
   credit,
+  caption = true,
 }: {
   src: string;
   alt: string;
   ratio?: string;
   credit?: React.ReactNode;
+  caption?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
