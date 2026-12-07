@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3ead8;
+  --ink: #2b2118;
+  --ink-soft: #6b5a47;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.paper {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.paper h1 {
+  font-size: 3rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 0.5rem 0;
+}
+
+.paper p {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.owl {
+  font-size: 3rem;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06) translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl {
+    animation: none;
+  }
+}
