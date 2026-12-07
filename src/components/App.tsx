@@ -471,7 +471,9 @@ function Reader({
     <header className="art-head">
       {folio}
       <p className="kicker">{[rubricOf(path), kind].filter(Boolean).join(" · ")}</p>
-      <InkTitle className="headline">{title}</InkTitle>
+      <InkTitle className="headline" once>
+        {title}
+      </InkTitle>
       {art.lead && <p className="lead">{art.lead}</p>}
       <p className="byline">
         {[
