@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { LivingPhoto } from "./-living-photo";
 
 // Демо «чудес»: чернила, дышащая картинка, созвездие связей, капля.
 export const Route = createFileRoute("/chudesa")({
@@ -219,6 +220,15 @@ function Chudesa() {
           Ещё раз
         </button>
       </header>
+
+      <section>
+        <h2>Живое фото</h2>
+        <p className="note">
+          Туман плывёт, свет дышит, ближний лес и дальний сдвигаются по-разному, если наклонить
+          айпад или повести мышкой.
+        </p>
+        <LivingPhoto />
+      </section>
 
       <section>
         <h2>Живая картинка</h2>
