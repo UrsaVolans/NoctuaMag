@@ -142,8 +142,8 @@ body {
 }
 .thread line {
   stroke: #f3ead8;
-  stroke-width: 0.7;
-  opacity: 0.25;
+  stroke-width: 0.35;
+  opacity: 0.18;
   stroke-linecap: round;
   stroke-dasharray: calc(var(--len) * 1px) 1000px;
   stroke-dashoffset: calc(var(--len) * 1px);
@@ -152,9 +152,8 @@ body {
   animation-fill-mode: forwards;
 }
 .thread.on line {
-  stroke: #ffe9b0;
-  opacity: 0.95;
-  stroke-width: 1.3;
+  opacity: 1;
+  stroke-width: 0.6;
 }
 .comet {
   fill: #fff6dc;
@@ -190,7 +189,11 @@ body {
   animation: pulse 2.4s ease-in-out infinite;
 }
 .star text {
-  font-size: 11px;
+  paint-order: stroke;
+  stroke: #1d2440;
+  stroke-width: 3px;
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
   fill: #cfc6b2;
   font-style: italic;
 }
@@ -260,7 +263,7 @@ body {
 }
 @keyframes pulse {
   50% {
-    r: 7;
+    r: 3.8;
   }
 }
 @keyframes blot {
