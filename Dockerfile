@@ -1,4 +1,4 @@
-# Noctua — сборка и запуск на Bun (образ есть и для ARM-сервера).
+# Noctua: build and run on Bun (the base image also exists for ARM servers).
 FROM oven/bun:1 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
