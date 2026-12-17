@@ -10,18 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ChudesaRouteImport } from './routes/chudesa'
 import { Route as HealthzRouteImport } from './routes/healthz'
-import { Route as MaketyRouteImport } from './routes/makety'
+import { Route as LayoutsRouteImport } from './routes/layouts'
+import { Route as WondersRouteImport } from './routes/wonders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChudesaRoute = ChudesaRouteImport.update({
-  id: '/chudesa',
-  path: '/chudesa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthzRoute = HealthzRouteImport.update({
@@ -29,44 +24,49 @@ const HealthzRoute = HealthzRouteImport.update({
   path: '/healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MaketyRoute = MaketyRouteImport.update({
-  id: '/makety',
-  path: '/makety',
+const LayoutsRoute = LayoutsRouteImport.update({
+  id: '/layouts',
+  path: '/layouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WondersRoute = WondersRouteImport.update({
+  id: '/wonders',
+  path: '/wonders',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
-  '/makety': typeof MaketyRoute
+  '/layouts': typeof LayoutsRoute
+  '/wonders': typeof WondersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
-  '/makety': typeof MaketyRoute
+  '/layouts': typeof LayoutsRoute
+  '/wonders': typeof WondersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/chudesa': typeof ChudesaRoute
   '/healthz': typeof HealthzRoute
-  '/makety': typeof MaketyRoute
+  '/layouts': typeof LayoutsRoute
+  '/wonders': typeof WondersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chudesa' | '/healthz' | '/makety'
+  fullPaths: '/' | '/healthz' | '/layouts' | '/wonders'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chudesa' | '/healthz' | '/makety'
-  id: '__root__' | '/' | '/chudesa' | '/healthz' | '/makety'
+  to: '/' | '/healthz' | '/layouts' | '/wonders'
+  id: '__root__' | '/' | '/healthz' | '/layouts' | '/wonders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ChudesaRoute: typeof ChudesaRoute
   HealthzRoute: typeof HealthzRoute
-  MaketyRoute: typeof MaketyRoute
+  LayoutsRoute: typeof LayoutsRoute
+  WondersRoute: typeof WondersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,13 +78,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/chudesa': {
-      id: '/chudesa'
-      path: '/chudesa'
-      fullPath: '/chudesa'
-      preLoaderRoute: typeof ChudesaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/healthz': {
       id: '/healthz'
       path: '/healthz'
@@ -92,11 +85,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/makety': {
-      id: '/makety'
-      path: '/makety'
-      fullPath: '/makety'
-      preLoaderRoute: typeof MaketyRouteImport
+    '/layouts': {
+      id: '/layouts'
+      path: '/layouts'
+      fullPath: '/layouts'
+      preLoaderRoute: typeof LayoutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wonders': {
+      id: '/wonders'
+      path: '/wonders'
+      fullPath: '/wonders'
+      preLoaderRoute: typeof WondersRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -104,9 +104,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ChudesaRoute: ChudesaRoute,
   HealthzRoute: HealthzRoute,
-  MaketyRoute: MaketyRoute,
+  LayoutsRoute: LayoutsRoute,
+  WondersRoute: WondersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

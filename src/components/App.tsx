@@ -31,7 +31,7 @@ const store = {
     try {
       localStorage.setItem(k, v);
     } catch {
-      /* без памяти — не страшно */
+      /* Storage may be unavailable */
     }
   },
 };
@@ -39,7 +39,7 @@ const store = {
 const fmtDate = (n: Note) => {
   const d = n.created ? new Date(n.created) : n.mtime ? new Date(n.mtime) : null;
   return d && !Number.isNaN(+d)
-    ? d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+    ? d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })
     : "";
 };
 const dateKey = (n: Note) => (n.created ? +new Date(n.created) : n.mtime) || 0;
@@ -48,7 +48,7 @@ function folderIssue(vault: Vault, folder: string, sort: "date" | "abc"): Issue 
   const list = [...vault.notes.values()].filter((n) => n.folder === folder);
   list.sort(
     sort === "abc"
-      ? (a, b) => a.title.localeCompare(b.title, "ru")
+      ? (a, b) => a.title.localeCompare(b.title, "en")
       : (a, b) => dateKey(b) - dateKey(a),
   );
   return {
@@ -156,11 +156,11 @@ export function App() {
     return (
       <main className="welcome">
         <PaperSwitch />
-        <p className="kicker">Волшебная линза для заметок</p>
+        <p className="kicker">A little magic for your notes</p>
         <InkTitle className="masthead">Noctua</InkTitle>
-        <p className="lead">Смотришь на обычные заметки — видишь журнал.</p>
+        <p className="lead">Read your everyday notes as a magazine.</p>
         <button type="button" className="big" onClick={openFolder} disabled={!!progress}>
-          Открыть хранилище
+          Open vault
         </button>
         <input
           ref={fileInput}
@@ -177,18 +177,18 @@ export function App() {
         />
         {progress && (
           <p className="note">
-            Листаю хранилище… {progress[1] ? `${progress[0]} из ${progress[1]}` : ""}
+            Reading vault… {progress[1] ? `${progress[0]} of ${progress[1]}` : ""}
           </p>
         )}
-        {error && <p className="error">Не получилось открыть: {error}</p>}
+        {error && <p className="error">Could not open the vault: {error}</p>}
         <p className="fine">
-          Если браузер спросит «Upload files to this site?» — это стандартная надпись обычного
-          выбора папки: файлы остаются на твоём устройстве и никуда не отправляются. В Chrome окно
-          честнее: «разрешить просматривать».
+          If your browser asks “Upload files to this site?”, it is asking permission to read the
+          folder. Your files stay on your device. Chrome may describe this as permission to view
+          files».
         </p>
         <p className="fine">
-          Заметки читаются только в этом браузере: они не загружаются на сервер и не сохраняются.
-          Доступ — только на чтение.
+          The browser reads your notes locally and does not upload or save them. Access is
+          read-only.
         </p>
       </main>
     );
@@ -202,14 +202,17 @@ export function App() {
         </button>
         <span className="issue-name">{issue?.title}</span>
         {scan && scan[0] < scan[1] && (
-          <span className="scan" title="Связи между заметками собираются в фоне, читать уже можно">
-            ✦ собираю созвездия · {scan[0]} / {scan[1]}
+          <span
+            className="scan"
+            title="You can read while note links are indexed in the background"
+          >
+            ✦ Indexing links · {scan[0]} / {scan[1]}
           </span>
         )}
         <span className="spacer" />
         <PaperSwitch />
         <button type="button" onClick={() => setTocOpen((v) => !v)}>
-          {tocOpen ? "Читать" : "Оглавление"}
+          {tocOpen ? "Read" : "Contents"}
         </button>
       </header>
       {tocOpen || !current ? (
@@ -281,7 +284,7 @@ function Toc({
               ? f.startsWith(`${here}/`) && !f.slice(here.length + 1).includes("/")
               : !f.includes("/"),
           )
-          .sort((a, b) => a.localeCompare(b, "ru"));
+          .sort((a, b) => a.localeCompare(b, "en"));
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (s.length < 2) return [];
@@ -296,10 +299,10 @@ function Toc({
   return (
     <main className="toc">
       <div className="toc-head">
-        <p className="kicker">Оглавление</p>
+        <p className="kicker">Contents</p>
         <h1 className="toc-title">{issue.title}</h1>
         {here !== undefined && (
-          <nav className="crumbs" aria-label="Папки">
+          <nav className="crumbs" aria-label="Folders">
             <button type="button" onClick={() => onFolder("")}>
               {vault.name}
             </button>
@@ -316,7 +319,7 @@ function Toc({
         <input
           className="search"
           type="search"
-          placeholder="Найти заметку"
+          placeholder="Find a note"
           value={q}
           onChange={(e) => setQ(e.currentTarget.value)}
         />
@@ -339,12 +342,12 @@ function Toc({
             </div>
           )}
           {here !== undefined && (
-            <div className="sorter" role="group" aria-label="Порядок">
+            <div className="sorter" role="group" aria-label="Sort order">
               <button type="button" aria-pressed={sort === "date"} onClick={() => onSort("date")}>
-                Сначала новые
+                Newest first
               </button>
               <button type="button" aria-pressed={sort === "abc"} onClick={() => onSort("abc")}>
-                По алфавиту
+                Alphabetical
               </button>
             </div>
           )}
@@ -355,7 +358,7 @@ function Toc({
             })}
           </ol>
           {issue.order.length === 0 && (
-            <p className="note">В этой папке заметок нет — загляни в разделы выше.</p>
+            <p className="note">This folder has no notes. Check the folders above.</p>
           )}
         </>
       )}
@@ -416,7 +419,7 @@ function Reader({
     (async () => {
       const f = vault.byPath?.get(path);
       if (!f) {
-        setErr("Заметка не найдена");
+        setErr("Note not found");
         return;
       }
       const text = await (await f.file()).text();
@@ -468,9 +471,9 @@ function Reader({
     }
   };
 
-  if (!note) return <p className="note">Заметка не найдена.</p>;
+  if (!note) return <p className="note">Note not found.</p>;
   if (err) return <p className="error">{err}</p>;
-  if (!art) return <p className="note loading">Чернила подсыхают…</p>;
+  if (!art) return <p className="note loading">Loading note…</p>;
 
   const { title, kind } = splitTitle(note.title);
   const idx = issue.order.indexOf(path);
@@ -522,7 +525,7 @@ function Reader({
       <p className="byline">
         {[
           fmtDate(note),
-          `${Math.max(1, Math.round(art.words / 180))} мин чтения`,
+          `${Math.max(1, Math.round(art.words / 180))} min read`,
           ...art.tags.slice(0, 3).map((t) => `#${t}`),
         ]
           .filter(Boolean)
@@ -530,7 +533,7 @@ function Reader({
       </p>
       {asIssue && (
         <button type="button" className="as-issue" onClick={asIssue}>
-          Читать как номер · {note.order.length}
+          Read as an issue · {note.order.length}
         </button>
       )}
     </header>
@@ -550,10 +553,8 @@ function Reader({
       {stars.length > 0 && (
         <section className="links">
           <p className="kicker">
-            Связи
-            {scanned < vault.notes.size && (
-              <span className="scan-hint"> · созвездие ещё дособирается</span>
-            )}
+            Links
+            {scanned < vault.notes.size && <span className="scan-hint"> · Indexing links</span>}
           </p>
           <Constellation center={path} stars={stars} far={far} onPick={onGo} />
         </section>
@@ -738,13 +739,13 @@ function Pager({
       </div>
       <div className="sweep" aria-hidden="true" />
       <div className="pageno">
-        <button type="button" aria-label="Назад" onClick={() => turn(-1)}>
+        <button type="button" aria-label="Previous" onClick={() => turn(-1)}>
           ‹
         </button>
         <span>
           {page + 1} / {total}
         </span>
-        <button type="button" aria-label="Дальше" onClick={() => turn(1)}>
+        <button type="button" aria-label="Next" onClick={() => turn(1)}>
           ›
         </button>
       </div>

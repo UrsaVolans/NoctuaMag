@@ -57,6 +57,6 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 
 ## General
 
-- Issues, comments, pull requests, commit messages, documentation and code comments are written in English, in a formal and concise style, without personal names.
+- Use English for all project work, including agent plans, progress updates, handoffs, issues, pull requests, reviews, commits, documentation, code comments, UI text, and demo content. Keep repository communications formal and concise, and omit personal names.
 - Small steps and frequent commits are better than one large change.
 - When in doubt, ask instead of guessing.

@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef } from "react";
 
-// Заголовок проступает чернилами: рваный край, размытие, потом резкость.
-// С `once` чернила проступают только у первого заголовка за визит: когда
-// листаешь, одинаковая анимация на каждой статье утомляет (правило проекта).
+// Bring the title into focus with an ink effect that starts with rough, blurred edges.
+// With `once`, animate only the first title of a visit so that the effect
+// does not repeat on every page).
 let inkedThisVisit = false;
 
 export function InkTitle({
