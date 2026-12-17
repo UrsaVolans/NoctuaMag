@@ -1,28 +1,62 @@
-# Правила для агентов — Noctua
+# Agent and Contributor Guide — Noctua
 
-Задачи — во вкладке **Issues**.
+This file is read by every contributor, human or AI agent, before taking a task. Tasks live in the **Issues** tab of this repository.
 
-## Что это
+- **Project owner** — the author of the project. Sets priorities, makes product and design decisions, approves the actions listed in [Actions that require the owner's approval](#actions-that-require-the-owners-approval).
+- **Contributor** — anyone who implements a task, human or agent. Contributors are interchangeable: a task may be handed from one to another at any time.
 
-Сервис, который верстает заметки как газету: Obsidian (папка в браузере), Notion, Google Docs. Сейчас — прототип.
+## What this is
 
-## Главные правила
+A service that lays out a person's notes as a living magazine: an Obsidian vault opened as a folder in the browser, later Notion and Google Docs. The project is a prototype.
 
-- **Заметки не хранятся на сервере.** Сервер может передать текст в браузер, но не сохраняет его: ни в базе, ни в логах, ни в кэше на диске.
-- **Своя магия, без чужого мира.** Никаких названий, гербов, шрифтов и персонажей из чужих вселенных (в том числе Гарри Поттера). Вайб волшебной газеты — да, чужие приметы — нет.
-- **Google — только выбранные файлы** (доступ «файлы, которые человек выбрал сам»), не весь Drive.
-- **Движение уважает «меньше движения»** (`prefers-reduced-motion`) и оживает только то, что на экране.
+## Core rules
 
-## Стек
+- **Notes are never stored on the server.** The server may pass text to the browser, but it never stores it: not in a database, not in logs, not in an on-disk cache.
+- **Original magic only.** No names, crests, fonts or characters from other fictional worlds (including Harry Potter). The feel of an enchanted newspaper is welcome; borrowed recognisable details are not.
+- **Google: selected files only.** Access is limited to files the person picked themselves, never the whole Drive.
+- **Motion respects reduced motion** (`prefers-reduced-motion`) and animates only what is on screen.
 
-TanStack Start (React) + Bun, Tailwind. Только Bun, Node не используем. Линтинг и форматирование — `bun run lint`, `bun run format`. Базы пока нет.
+## Stack
 
-- `src/routes/` — страницы; `src/routes/healthz.tsx` — «жив ли сервер» для Dokploy
-- `server.ts` — продакшн-сервер (статика из `dist/client` + приложение)
-- Деплой: Dokploy собирает ветку `main` по `Dockerfile` → `noctuamag.sansart.me`
+TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, scripts or tests. Linting and formatting use **oxlint** and **oxfmt** (`bun run lint`, `bun run format`). There is no database yet.
 
-## Как брать задачу
+| Where                | What it contains                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `src/routes/`        | Pages; `healthz.tsx` is the health check used by the deployment platform               |
+| `src/components/`    | Reader (`App`), layouts, constellation of links, ink title, living photo, paper switch |
+| `src/lib/`           | Reading the vault (`vault.ts`) and rendering Markdown (`render.ts`)                    |
+| `src/styles/app.css` | All styles                                                                             |
+| `server.ts`          | Production server: static files from `dist/client`, everything else to the application |
+| `Dockerfile`         | Production image; the deployment platform builds `main` with it                        |
 
-1. Бери задачи с меткой `готово к работе`, где исполнитель — ты.
-2. Своя ветка от свежего `main`, PR в `main`. В `main` напрямую не пушить.
-3. Непонятно — вопрос комментарием в задаче, не догадывайся.
+## Taking a task
+
+1. Take an issue labeled `status: ready`; prefer the higher priority. Skip issues labeled `needs owner` and issues assigned to someone else.
+2. Set `status: in progress` and comment "Taking this — <your tool or model name>".
+3. If something is unclear, do not guess: ask in a comment, replace the status with `needs owner`, and stop.
+
+## Delivering work
+
+- Work on a branch `issue-<number>-short-name` from a fresh `main`. Never push to `main`: it is deployed automatically. Work only through pull requests.
+- Before opening a pull request run `bun run lint`, `bun run format --check`, `bun run typecheck` and `bun run build`.
+- Put `Closes #<number>` in the pull-request description and in the message of the commit that finishes the task (`Refs #<number>` if the task is only partly done). Set the issue label to `status: in review`.
+- When you stop before the task is finished, leave a comment: what is done, what remains, the branch name.
+- Any contributor may review and merge a pull request with green CI. Remarks go in a single comment, as a list.
+- If you find a bug or an idea outside your task, open a new issue instead of fixing it.
+
+## Actions that require the owner's approval
+
+> ⛔ If a task requires one of these actions, stop, label the issue `needs owner`, and describe exactly what you want to do.
+
+- Deleting files, branches or servers; `git push --force`; rewriting history.
+- Payments, subscriptions, purchases of domains or credits.
+- Changing repository visibility or settings; publishing anything externally.
+- Access to the owner's personal accounts and files.
+- Secrets: keys and tokens never go into code, commits, issues or pull requests; only into `.env` (ignored by git) or the deployment platform's secrets.
+- Personal data: real notes of the owner never enter the repository; tests and demos use fictitious data only.
+
+## General
+
+- Issues, comments, pull requests, commit messages, documentation and code comments are written in English, in a formal and concise style, without personal names.
+- Small steps and frequent commits are better than one large change.
+- When in doubt, ask instead of guessing.

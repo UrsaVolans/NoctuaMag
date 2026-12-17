@@ -1,11 +1,11 @@
-// Продакшн-сервер на Bun: отдаёт собранные файлы из dist/client,
-// остальное — приложению TanStack Start (dist/server/server.js).
+// Production server on Bun: serves built files from dist/client,
+// everything else goes to the TanStack Start application (dist/server/server.js).
 import { join, normalize } from "node:path";
 
 const CLIENT_DIR = join(import.meta.dir, "dist/client");
 const port = Number(process.env.PORT ?? 3000);
 
-// @ts-ignore — файл появляется только после сборки
+// @ts-ignore — the file exists only after the build
 const mod = await import("./dist/server/server.js");
 const app = (mod.default ?? mod) as { fetch: (req: Request) => Response | Promise<Response> };
 
@@ -30,4 +30,4 @@ Bun.serve({
   },
 });
 
-console.log(`Noctua слушает порт ${port}`);
+console.log(`Noctua is listening on port ${port}`);

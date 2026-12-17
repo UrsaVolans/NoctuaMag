@@ -1,13 +1,16 @@
 # Noctua
 
-Чтение своих заметок (Obsidian, Notion, Google Docs) как живой газеты.
-Адрес: https://noctuamag.sansart.me
+Read your own notes (Obsidian, later Notion and Google Docs) as a living magazine. Notes are read in the browser and never stored on the server.
 
-## Запуск на маке
+Status: prototype. Production: https://noctuamag.sansart.me
+
+## Run locally
 
 ```sh
 bun install
-bun run dev      # http://localhost:3001 (3000 занят другим проектом)
+bun run dev      # http://localhost:3001
 ```
 
-Продакшн: `bun run build && bun run start`. Деплой — Dokploy собирает `main` по `Dockerfile`.
+Production build: `bun run build && bun run start`. Deployment builds `main` with the `Dockerfile`.
+
+Contributing: see [AGENTS.md](AGENTS.md). Security: see [SECURITY.md](SECURITY.md).

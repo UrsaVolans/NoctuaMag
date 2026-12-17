@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// «Жив ли сервер» — для Dokploy.
+// Health check for the deployment platform.
 export const Route = createFileRoute("/healthz")({
   server: {
     handlers: {
