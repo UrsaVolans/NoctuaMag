@@ -1,5 +1,5 @@
-// Заметка → газетная статья: убираем служебное, превращаем wiki-ссылки и
-// вставки в разметку, каллауты — во врезки. Только в браузере.
+// Convert notes into articles: remove metadata and render wiki links and
+// embeds as markup, with callouts as asides. Runs in the browser.
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
 import { type Vault, findFile, resolve, splitFrontmatter } from "./vault";

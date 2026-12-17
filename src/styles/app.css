@@ -333,7 +333,7 @@ body {
   color: inherit;
 }
 
-/* ——— Noctua: читалка ——— */
+/* ——— Noctua: Noctua reader ——— */
 button {
   font: inherit;
   color: inherit;
@@ -443,7 +443,7 @@ button {
   font-size: 0.95rem;
 }
 
-/* Оглавление */
+/* Contents */
 .toc {
   max-width: 920px;
   margin: 0 auto;
@@ -561,7 +561,7 @@ button {
   padding: 4rem;
 }
 
-/* Статья: общее */
+/* Article styles */
 .folio {
   display: flex;
   justify-content: space-between;
@@ -820,7 +820,7 @@ button {
   color: var(--gold);
 }
 
-/* Прокрутка: одна выверенная колонка, иллюстрации шире текста */
+/* Scrolling: single column with illustrations extending beyond the text */
 .sheet.scroll {
   max-width: 760px;
   margin: 0 auto;
@@ -865,7 +865,7 @@ button {
   max-width: 34ch;
 }
 
-/* Листать: страницы с колонками */
+/* Paging: pages with columns */
 .app.mode-pages {
   height: 100dvh;
   display: flex;
@@ -983,7 +983,7 @@ button {
   }
 }
 
-/* ——— Бумага: зерно, волокна, лёгкая неровность тона ——— */
+/* ——— Paper grain, fibers, and subtle variations in tone ——— */
 :root {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   --fibers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.09' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.22 0 0 0 0.07 -0.012'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23f)'/%3E%3C/svg%3E");
@@ -1012,7 +1012,7 @@ body {
   }
 }
 
-/* ——— Перелистывание: загнутый уголок и тень по странице ——— */
+/* ——— Page turning shadow ——— */
 .curl {
   position: absolute;
   bottom: 0;
@@ -1139,7 +1139,7 @@ body {
   }
 }
 
-/* ——— Звёздная карта связей на бумаге ——— */
+/* ——— Constellation of note links on paper ——— */
 .links .chart,
 .page.end .chart {
   display: block;
@@ -1221,7 +1221,7 @@ body {
   }
 }
 
-/* Картинки внутри статьи тоже живые: медленно дышат, по ним скользит свет */
+/* Animate article photos with subtle movement and shifting light */
 .body figure {
   position: relative;
   overflow: hidden;
@@ -1298,13 +1298,13 @@ body {
   }
 }
 
-/* ——— Демо макетов ——— */
-.makety {
+/* ——— Layout demos ——— */
+.layouts {
   max-width: 1180px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 6rem;
 }
-.makety-head {
+.layouts-head {
   border-bottom: 3px double var(--ink);
   margin-bottom: 2.5rem;
   padding-bottom: 1rem;
@@ -1359,7 +1359,7 @@ body {
   text-wrap: pretty;
 }
 
-/* 1. Плакат */
+/* 1. Poster */
 .lay-poster {
   padding: 0;
   color: #fbf6ea;
@@ -1411,7 +1411,7 @@ body {
   margin: 0;
 }
 
-/* 2. Асимметрия */
+/* 2. Asymmetry */
 .lay-asym {
   display: grid;
   grid-template-columns: 34% 1fr;
@@ -1444,7 +1444,7 @@ body {
   font-size: 1.5em;
 }
 
-/* 3. Мысль на полосу */
+/* 3. Full-page thought */
 .lay-thought {
   display: flex;
   flex-direction: column;
@@ -1476,7 +1476,7 @@ body {
   font-size: 1.3em;
 }
 
-/* 4. Поля с пометками */
+/* 4. Margin notes */
 .margins-grid {
   display: grid;
   grid-template-columns: 1fr 30%;
@@ -1517,7 +1517,7 @@ body {
   font-style: normal;
 }
 
-/* 5. Фотоэссе */
+/* 5. Photo essay */
 .photo-grid {
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr;
@@ -1585,7 +1585,7 @@ body {
   animation: breathe-img 24s ease-in-out infinite alternate;
 }
 
-/* 6. Досье-список */
+/* 6. Dossier list */
 .dossier-head {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1644,7 +1644,7 @@ body {
   }
 }
 
-/* ——— Фото-макеты: кадры по своим пропорциям ——— */
+/* ——— Photo layouts preserve aspect ratios ——— */
 .lay figure {
   margin: 0;
 }
@@ -1720,7 +1720,7 @@ body {
   border-top: 1px solid var(--rule);
   padding-top: 0.8cqw;
 }
-/* главный вертикальный — колонкой слева */
+/* Portrait lead image in a left column */
 .lay-plead.port {
   grid-template-columns: 46% 1fr;
 }
@@ -1732,7 +1732,7 @@ body {
 .plead-bottom {
   margin-top: auto;
 }
-/* главный горизонтальный — полосой сверху */
+/* Landscape lead image in a strip above */
 .lay-plead.land {
   grid-template-rows: 58% 1fr;
 }
@@ -1783,7 +1783,7 @@ body {
 .lay-pstrip .pstrip-head {
   align-items: start;
 }
-/* Пара: оба горизонтальные — по диагонали */
+/* Landscape pairs sit diagonally */
 .lay-ppair {
   padding: 0;
   display: grid;
@@ -1834,7 +1834,7 @@ body {
   display: grid;
   gap: 0.9cqw;
 }
-/* Пара со смешанными форматами: вертикаль — высокой колонкой */
+/* Mixed pairs use a tall column for the portrait */
 .lay-ppair.mixed {
   grid-template-columns: 36% 1fr;
   grid-template-rows: 58% 42%;
@@ -1904,7 +1904,7 @@ body {
   justify-self: start;
 }
 
-/* ——— Бумага на выбор ——— */
+/* ——— Paper selection ——— */
 :root {
   --grain-op: 1;
 }
@@ -1982,7 +1982,7 @@ body {
   top: 1rem;
   right: 1rem;
 }
-.makety-head .papers {
+.layouts-head .papers {
   float: right;
 }
 @media (max-width: 760px) {

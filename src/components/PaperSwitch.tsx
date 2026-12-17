@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
-// Тыцалка бумаги: выбор тона страницы, запоминается в этом браузере.
+// Save the selected paper tone in the browser.
 const PAPERS = [
-  { id: "cream", label: "Кремовая" },
-  { id: "light", label: "Светлая" },
-  { id: "mist", label: "Туманная" },
+  { id: "cream", label: "Cream" },
+  { id: "light", label: "Light" },
+  { id: "mist", label: "Mist" },
 ] as const;
 type Paper = (typeof PAPERS)[number]["id"];
 
@@ -24,11 +24,11 @@ export function PaperSwitch() {
     try {
       localStorage.setItem("noctua.paper", paper);
     } catch {
-      /* без памяти — не страшно */
+      /* Storage may be unavailable */
     }
   }, [paper]);
   return (
-    <div className="papers" role="group" aria-label="Бумага">
+    <div className="papers" role="group" aria-label="Paper">
       {PAPERS.map((p) => (
         <button
           key={p.id}

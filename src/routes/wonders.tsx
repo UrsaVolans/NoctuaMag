@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { LivingPhoto } from "./-living-photo";
 
-// Демо «чудес»: чернила, дышащая картинка, созвездие связей, капля.
-export const Route = createFileRoute("/chudesa")({
-  component: Chudesa,
+// Effects demo: ink, a living image, a constellation of links, and a drop.
+export const Route = createFileRoute("/wonders")({
+  component: Wonders,
 });
 
 const calm = () =>
@@ -130,11 +130,11 @@ function BreathingPicture() {
 }
 
 const STARS = [
-  { id: "a", x: 60, y: 60, t: "Сон о маяке" },
-  { id: "b", x: 170, y: 35, t: "Колесо Года" },
-  { id: "c", x: 270, y: 90, t: "Эссе о терпении", side: true },
-  { id: "d", x: 140, y: 140, t: "Книга о садах" },
-  { id: "e", x: 330, y: 160, t: "Мысль у моря" },
+  { id: "a", x: 60, y: 60, t: "Lighthouse dream" },
+  { id: "b", x: 170, y: 35, t: "Wheel of the Year" },
+  { id: "c", x: 270, y: 90, t: "An essay on patience", side: true },
+  { id: "d", x: 140, y: 140, t: "A book about gardens" },
+  { id: "e", x: 330, y: 160, t: "A thought by the sea" },
 ];
 const LINKS: [string, string][] = [
   ["a", "b"],
@@ -152,7 +152,7 @@ function Constellation({ run }: { run: number }) {
     setActive(id);
     setWave((v) => v + 1);
   };
-  // Нити тянутся от выбранной звезды к соседям; остальные — тусклым следом.
+  // Draw bright threads to the selected star's neighbors and dim the rest.
   const threads = LINKS.map(([p, q]) => {
     const on = p === active || q === active;
     const [from, to] = q === active ? [pos[q], pos[p]] : [pos[p], pos[q]];
@@ -165,7 +165,7 @@ function Constellation({ run }: { run: number }) {
       className="constellation"
       viewBox="0 0 400 200"
       role="img"
-      aria-label="Связи заметок как созвездие"
+      aria-label="Note links shown as a constellation"
     >
       <defs>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -294,52 +294,50 @@ function InkDrops() {
       {drops.map((d) => (
         <span key={d.id} className="drop" style={{ left: d.x, top: d.y }} />
       ))}
-      <p>Коснись бумаги</p>
+      <p>Touch the paper</p>
     </div>
   );
 }
 
-function Chudesa() {
+function Wonders() {
   const [run, setRun] = useState(0);
   return (
     <main className="demo">
       <header>
-        <p className="kicker">Noctua · демонстрация чудес</p>
-        <InkTitle text="Чернила проступают" run={run} />
+        <p className="kicker">Noctua · Effects demo</p>
+        <InkTitle text="Ink appears" run={run} />
         <button type="button" onClick={() => setRun((v) => v + 1)}>
-          Ещё раз
+          Replay
         </button>
       </header>
 
       <section>
-        <h2>Живое фото</h2>
+        <h2>Living photo</h2>
         <p className="note">
-          Туман плывёт, свет дышит, ближний лес и дальний сдвигаются по-разному, если наклонить
-          айпад или повести мышкой.
+          Fog drifts and light shifts. Tilt your device or move the pointer to see the foreground
+          and background move at different speeds.
         </p>
         <LivingPhoto />
       </section>
 
       <section>
-        <h2>Живая картинка</h2>
+        <h2>Living image</h2>
         <p className="note">
-          Медленно дышит; на айпаде сдвигается за наклоном, на маке — за мышкой. Слои плывут с
-          разной скоростью — так работает «глубина».
+          Tilt your device or move the pointer to shift the layers. Each layer moves at a different
+          speed to create depth».
         </p>
         <BreathingPicture />
       </section>
 
       <section>
-        <h2>Связи — созвездием</h2>
-        <p className="note">
-          Нити прорисовываются по очереди. Нажми на звезду — загорятся её связи.
-        </p>
+        <h2>Link constellation</h2>
+        <p className="note">Select a star to light up its links.</p>
         <Constellation run={run} />
       </section>
 
       <section>
-        <h2>Чернильная капля</h2>
-        <p className="note">Так может отвечать касание ссылки.</p>
+        <h2>Ink drop</h2>
+        <p className="note">An effect for tapping a link.</p>
         <InkDrops />
       </section>
     </main>

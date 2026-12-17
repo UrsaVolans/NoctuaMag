@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-// Звёздная карта связей, отпечатанная на газетной полосе: от заметки к прямым
-// соседям тянутся нити с искрой-кометой, дальше — бледнее — соседи соседей.
+// Print the link map on the magazine page. A comet spark follows the threads
+// to direct neighbors, with second-degree neighbors shown more faintly.
 export type Star = { id: string; label: string; kind: "out" | "in" | "both" };
 export type FarStar = { id: string; label: string; parent: string };
 
@@ -61,7 +61,7 @@ export function Constellation({
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="Связи заметки"
+      aria-label="Note links"
     >
       <defs>
         <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>

@@ -1,6 +1,6 @@
-// Чтение хранилища прямо в браузере: файлы не покидают устройство и не
-// сохраняются на сервере. Храним в памяти только «оглавление»: имена,
-// даты и связи между заметками. Текст читается, когда заметку открывают.
+// Read the vault directly in the browser. Files stay on the device and are never
+// stored on the server. Keep only the index in memory: titles,,
+// dates, and links. Read the text when a note opens.
 import { parse as parseYaml } from "yaml";
 
 export type VFile = {
@@ -58,7 +58,7 @@ export async function filesFromHandle(root: DirHandle): Promise<VFile[]> {
 
 export function filesFromList(list: FileList): { name: string; files: VFile[] } {
   const files: VFile[] = [];
-  let name = "Хранилище";
+  let name = "Vault";
   for (const f of Array.from(list)) {
     const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
     const parts = rel.split("/");
@@ -111,7 +111,7 @@ export function findFile(vault: Vault, raw: string): VFile | undefined {
 const WIKI = /!?\[\[([^\]\n]+?)\]\]/g;
 const MDLINK = /\[[^\]\n]*\]\(([^)\s]+\.md)\)/g;
 
-// Шаг 1 — мгновенно: оглавление из одних имён файлов, без чтения текста.
+// Build the initial index from filenames without reading note contents.
 export function indexVault(name: string, files: VFile[]): Vault {
   const notes = new Map<string, Note>();
   const byName = new Map<string, string>();
@@ -135,7 +135,7 @@ export function indexVault(name: string, files: VFile[]): Vault {
   return { name, notes, files: fileMap, byName, backlinks: new Map(), scanned: new Set(), byPath };
 }
 
-// Разбор одной заметки: даты, псевдонимы, связи. Текст не сохраняется.
+// Parse dates, aliases, and links. Discard the note text.
 export async function scanNote(vault: Vault, path: string): Promise<void> {
   if (vault.scanned.has(path)) return;
   const n = vault.notes.get(path);
@@ -173,8 +173,8 @@ export async function scanNote(vault: Vault, path: string): Promise<void> {
   }
 }
 
-// Шаг 2 — тихо в фоне: разбираем остальные заметки пачками, уступая место
-// интерфейсу. Сначала — те, что сейчас нужнее (priority).
+// Parse the remaining notes in batches, yielding to the interface
+// and prioritizing the notes needed first (priority).
 export async function scanInBackground(
   vault: Vault,
   priority: () => string[],
@@ -204,43 +204,43 @@ export async function scanInBackground(
 export function rubricOf(path: string): string {
   const top = path.split("/")[0];
   const map: Record<string, string> = {
-    Atlas: "Знания",
-    Calendar: "Хроника",
-    Efforts: "Дела",
-    "+": "Входящие",
-    x: "Служебное",
+    Atlas: "Knowledge",
+    Calendar: "Chronicle",
+    Efforts: "Projects",
+    "+": "Inbox",
+    x: "System",
   };
-  return map[top] ?? "Заметки";
+  return map[top] ?? "Notes";
 }
 
 const KINDS: Record<string, string> = {
-  idea: "Идея",
-  insight: "Инсайт",
-  question: "Вопрос",
-  quote: "Цитата",
-  symbol: "Символ",
-  arc: "Серия снов",
-  dream: "Сон",
-  note: "Заметка",
-  book: "Книга",
-  movie: "Фильм",
-  series: "Сериал",
-  article: "Статья",
-  talk: "Доклад",
-  course: "Курс",
-  podcast: "Подкаст",
-  exhibition: "Выставка",
-  practice: "Практика",
-  method: "Метод",
-  reference: "Справка",
-  resource: "Ресурс",
-  prompt: "Промпт",
-  list: "Список",
-  paper: "Исследование",
-  kit: "Набор",
-  daily: "День",
-  raw: "Расшифровка",
-  claude: "От Claude",
+  idea: "Idea",
+  insight: "Insight",
+  question: "Question",
+  quote: "Quote",
+  symbol: "Symbol",
+  arc: "Dream series",
+  dream: "Dream",
+  note: "Note",
+  book: "Book",
+  movie: "Film",
+  series: "Series",
+  article: "Article",
+  talk: "Talk",
+  course: "Course",
+  podcast: "Podcast",
+  exhibition: "Exhibition",
+  practice: "Practice",
+  method: "Method",
+  reference: "Reference",
+  resource: "Resource",
+  prompt: "Prompt",
+  list: "List",
+  paper: "Research",
+  kit: "Kit",
+  daily: "Day",
+  raw: "Transcript",
+  claude: "From Claude Claude",
 };
 
 export function splitTitle(title: string): { title: string; kind?: string } {

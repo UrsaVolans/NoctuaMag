@@ -7,10 +7,10 @@ export function LivingPhoto() {
   return (
     <Photo
       src={SRC}
-      alt="Туманный лес, лучи сквозь деревья"
+      alt="Sunlight through a misty forest"
       credit={
         <>
-          Фото:{" "}
+          Photo:{" "}
           <a href="https://unsplash.com/photos/misty-forest-with-sunbeams-filtering-through-trees-8xkImX3so8U">
             Pascal Debrunner, Unsplash
           </a>

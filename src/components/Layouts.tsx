@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { LivingPhoto } from "./LivingPhoto";
 
-// Шесть макетов полосы. Каждый получает одну и ту же «статью», но раскладывает
-// её по-своему — чтобы при листании менялся темп, как в журнале.
+// Each layout arranges the same article differently
+// to vary the rhythm as readers turn the pages.
 export type Story = {
   kicker: string;
   title: string;
@@ -51,7 +51,7 @@ export function Poster({ s }: { s: Story }) {
         {s.lead && <p className="lead">{s.lead}</p>}
         <p className="byline">
           {s.date}
-          {s.hero?.credit ? ` · фото: ${s.hero.credit}` : ""}
+          {s.hero?.credit ? ` · photo: ${s.hero.credit}` : ""}
         </p>
       </header>
     </article>
@@ -143,10 +143,10 @@ export function PhotoEssay({ s }: { s: Story }) {
   );
 }
 
-// Фото-макеты по правилам фоторазворота: один главный кадр минимум в 2–2,5 раза
-// крупнее остальных, общая линия взгляда, подписи одной ширины касаются снимков.
-// Формат кадра (вертикаль/горизонталь) учитывается: кадры не режутся «под
-// ячейку», а ячейки подстраиваются под кадры.
+// Photo spreads give the lead image 2 to 2.5 times the space
+// of the other images. Align the photos and keep captions against them.
+// Size each cell to suit the photo's aspect ratio
+// so portraits and landscapes are displayed without cropping.
 type Img = { src: string; alt: string; caption?: string };
 
 function useAspects(imgs: Img[]): number[] | null {
@@ -175,7 +175,7 @@ function useAspects(imgs: Img[]): number[] | null {
 
 const isPortrait = (a: number) => a < 0.95;
 
-// Ряд кадров одной высоты: ширина каждого — по его пропорциям, без обрезки.
+// Give photos in a row the same height and preserve their aspect ratios.
 function Row({ imgs, asp, start = 1 }: { imgs: Img[]; asp: number[]; start?: number }) {
   return (
     <div className="jrow">
@@ -268,7 +268,7 @@ export function PhotoPair({ s }: { s: Story }) {
   const imgs = (s.images ?? []).slice(0, 3);
   const asp = useAspects(imgs);
   if (!asp || imgs.length < 2) return <article className="lay" />;
-  // Вертикальный кадр — в высокую колонку, горизонтальный — в широкую ячейку.
+  // Place portrait photos in tall columns and landscapes in wide cells.
   const order = imgs.map((im, i) => ({ im, a: asp[i], n: i + 1 }));
   const tall = order.find((o) => isPortrait(o.a));
   const others = order.filter((o) => o !== tall);
