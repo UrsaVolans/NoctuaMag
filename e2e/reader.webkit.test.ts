@@ -1,6 +1,7 @@
 // The path of a reader: open the practice vault, find a note, read it to the end,
 // follow a star. Every word must become visible at each screen size.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { join } from "node:path";
 import { type Browser, type Page, webkit } from "playwright";
 import { VAULT_DIR } from "../fixtures/practice-vault";
 
@@ -114,6 +115,35 @@ test("a note with unusual links opens, and its code is shown as written", async 
     "[[Night garden]]\n==bright==\n",
   ]);
   expect(await page.locator(".body td .wl").allInnerTexts()).toEqual(["the keeper", "Tea at four"]);
+  expect(errors).toEqual([]);
+  await close();
+});
+
+test("another vault opens on a clean contents page", async () => {
+  const { page, errors, close } = await openVault(SCREENS[0]);
+  await openNote(page, "Tea at four");
+  await page.locator(".masthead-sm").click();
+  await page.fill(".search", "lamp");
+
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open another vault" }).click();
+  await (await chooser).setFiles(join(VAULT_DIR, "Letters"));
+  await page.waitForFunction(() => document.querySelector(".toc-title")?.textContent === "Letters");
+  expect(await page.inputValue(".search")).toBe("");
+  expect(new URL(page.url()).hash).toBe("");
+  expect(await page.locator(".toc-list li").count()).toBe(5);
+
+  // Going back in the browser does not lead to a note of the previous vault.
+  await page.getByRole("button", { name: "Read", exact: true }).click();
+  await page.waitForSelector(".pageno");
+  await page.goBack();
+  await page.waitForSelector(".toc");
+  await page.goBack();
+  expect(await page.locator(".toc-title").innerText()).toBe("Letters");
+
+  await page.setInputFiles("input[type=file]", join(VAULT_DIR, "Pictures"));
+  await page.waitForSelector("text=No notes were found here");
+  expect(await page.getByRole("button", { name: "Open another vault" }).isVisible()).toBe(true);
   expect(errors).toEqual([]);
   await close();
 });

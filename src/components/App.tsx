@@ -45,6 +45,11 @@ const fmtDate = (n: Note) => {
 
 export function App() {
   const [vault, setVault] = useState<Vault | null>(null);
+  const [visit, setVisit] = useState(0); // Grows with each opened vault
+  const vaultRef = useRef<Vault | null>(null);
+  useEffect(() => {
+    vaultRef.current = vault;
+  }, [vault]);
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [error, setError] = useState("");
   const [issue, setIssue] = useState<Issue | null>(null);
@@ -78,6 +83,11 @@ export function App() {
       const files = await getFiles();
       const v = indexVault(name, files);
       setVault(v);
+      setVisit((n) => n + 1);
+      setCurrent(null);
+      setScan(null);
+      // Leave the address of a note from the previous vault
+      if (location.hash) history.replaceState(null, "", location.pathname);
       setIssue(folderIssue(v, "", sort));
       setTocOpen(true);
       stopScan.current.stopped = true;
@@ -88,6 +98,7 @@ export function App() {
         v,
         () => prio.current,
         (d, t) => {
+          if (sig.stopped) return;
           const now = performance.now();
           if (d === t || now - last > 400) {
             last = now;
@@ -147,7 +158,8 @@ export function App() {
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const path = (e.state as { path?: string } | null)?.path;
-      if (path) {
+      // Older history entries may belong to a vault that is no longer open
+      if (path && vaultRef.current?.notes.has(path)) {
         setCurrent(path);
         setTocOpen(false);
       } else setTocOpen(true);
@@ -155,6 +167,23 @@ export function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
+
+  const folderInput = (
+    <input
+      ref={fileInput}
+      type="file"
+      hidden
+      {...{ webkitdirectory: "" }}
+      multiple
+      onChange={(e) => {
+        const input = e.currentTarget;
+        if (!input.files?.length) return;
+        const { name, files } = filesFromList(input.files);
+        input.value = ""; // The same folder can be chosen again
+        void load(name, async () => files);
+      }}
+    />
+  );
 
   if (!vault) {
     return (
@@ -166,19 +195,7 @@ export function App() {
         <button type="button" className="big" onClick={openFolder} disabled={!!progress}>
           Open vault
         </button>
-        <input
-          ref={fileInput}
-          type="file"
-          hidden
-          {...{ webkitdirectory: "" }}
-          multiple
-          onChange={(e) => {
-            const list = e.currentTarget.files;
-            if (!list?.length) return;
-            const { name, files } = filesFromList(list);
-            void load(name, async () => files);
-          }}
-        />
+        {folderInput}
         {progress && (
           <p className="note">
             Reading vault… {progress[1] ? `${progress[0]} of ${progress[1]}` : ""}
@@ -200,6 +217,7 @@ export function App() {
 
   return (
     <div className={`app mode-${mode}`}>
+      {folderInput}
       <header className="topbar">
         <button type="button" className="masthead-sm" onClick={() => setTocOpen(true)}>
           Noctua
@@ -225,7 +243,11 @@ export function App() {
       </header>
       {tocOpen || !current ? (
         <Toc
+          key={visit}
           vault={vault}
+          opening={!!progress}
+          error={error}
+          onOpenVault={openFolder}
           issue={issue!}
           sort={sort}
           onSort={(s) => {
@@ -257,6 +279,9 @@ export function App() {
 
 function Toc({
   vault,
+  opening,
+  error,
+  onOpenVault,
   issue,
   sort,
   onSort,
@@ -264,6 +289,9 @@ function Toc({
   onOpen,
 }: {
   vault: Vault;
+  opening: boolean;
+  error: string;
+  onOpenVault: () => void;
   issue: Issue;
   sort: "date" | "abc";
   onSort: (s: "date" | "abc") => void;
@@ -309,6 +337,10 @@ function Toc({
       <div className="toc-head">
         <p className="kicker">Contents</p>
         <h1 className="toc-title">{issue.title}</h1>
+        <button type="button" className="other-vault" onClick={onOpenVault} disabled={opening}>
+          {opening ? "Reading vault…" : "Open another vault"}
+        </button>
+        {error && <p className="error">Could not open the vault: {error}</p>}
         {here !== undefined && (
           <nav className="crumbs" aria-label="Folders">
             <button type="button" onClick={() => onFolder("")}>
@@ -366,7 +398,11 @@ function Toc({
             })}
           </ol>
           {issue.order.length === 0 && (
-            <p className="note">This folder has no notes. Check the folders above.</p>
+            <p className="note">
+              {vault.notes.size === 0
+                ? "No notes were found here. Noctua reads Markdown files (.md). Try opening another vault."
+                : "This folder has no notes. Check the folders above."}
+            </p>
           )}
         </>
       )}
