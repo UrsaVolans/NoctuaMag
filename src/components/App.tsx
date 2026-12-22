@@ -140,6 +140,25 @@ export function App() {
     if (push) history.pushState({ path }, "", `#${encodeURIComponent(path)}`);
   }, []);
 
+  // Return to the open note, or start with the first one. When the open folder
+  // holds only subfolders, start with the newest note of the whole vault.
+  const read = () => {
+    if (!vault) return;
+    if (current) {
+      setTocOpen(false);
+      return;
+    }
+    const first = issue?.order[0];
+    if (first) {
+      go(first);
+      return;
+    }
+    const newest = [...vault.notes.values()].sort((a, b) => dateKey(b) - dateKey(a))[0];
+    if (!newest) return;
+    setIssue(folderIssue(vault, newest.folder, sort));
+    go(newest.path);
+  };
+
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const path = (e.state as { path?: string } | null)?.path;
@@ -184,7 +203,7 @@ export function App() {
         <p className="fine">
           If your browser asks “Upload files to this site?”, it is asking permission to read the
           folder. Your files stay on your device. Chrome may describe this as permission to view
-          files».
+          files.
         </p>
         <p className="fine">
           The browser reads your notes locally and does not upload or save them. Access is
@@ -211,8 +230,12 @@ export function App() {
         )}
         <span className="spacer" />
         <PaperSwitch />
-        <button type="button" onClick={() => setTocOpen((v) => !v)}>
-          {tocOpen ? "Read" : "Contents"}
+        <button
+          type="button"
+          disabled={vault.notes.size === 0}
+          onClick={tocOpen || !current ? read : () => setTocOpen(true)}
+        >
+          {tocOpen || !current ? "Read" : "Contents"}
         </button>
       </header>
       {tocOpen || !current ? (

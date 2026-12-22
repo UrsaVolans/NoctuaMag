@@ -2,7 +2,7 @@
 // embeds as markup, with callouts as asides. Runs in the browser.
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
-import { type Vault, findFile, resolve, splitFrontmatter } from "./vault";
+import { type Vault, findFile, resolve, splitFrontmatter, splitTitle } from "./vault";
 
 export type Article = {
   html: string;
@@ -19,6 +19,10 @@ const esc = (s: string) =>
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
+
+// Name a link after its note, without the folder or a type suffix such as "(idea)".
+const linkLabel = (target: string) =>
+  splitTitle(target.split("#")[0].split("/").pop()?.trim() ?? "").title || target;
 
 const marked = new Marked({ gfm: true, breaks: true });
 
@@ -44,7 +48,7 @@ export function renderNote(text: string, vault: Vault): Article {
       return `<figure><img data-vault-src="${esc(f.name)}" alt="${esc(alt)}">${alt ? `<figcaption>${esc(alt)}</figcaption>` : ""}</figure>`;
     }
     const path = resolve(vault, target);
-    const title = (alias || target).split("#")[0];
+    const title = alias || linkLabel(target);
     return path
       ? `<a class="embed-card" data-note="${esc(path)}">${esc(title)}</a>`
       : `<span class="wl-missing">${esc(title)}</span>`;
@@ -71,7 +75,7 @@ export function renderNote(text: string, vault: Vault): Article {
   body = body.replace(/\[\[([^\]\n]+?)\]\]/g, (_m, inner: string) => {
     const [target, alias] = inner.split("|");
     const path = resolve(vault, target);
-    const label = alias || target.split("#")[0].split("/").pop() || target;
+    const label = alias || linkLabel(target);
     return path
       ? `<a class="wl" data-note="${esc(path)}">${esc(label)}</a>`
       : `<span class="wl-missing">${esc(label)}</span>`;

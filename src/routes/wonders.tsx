@@ -324,7 +324,7 @@ function Wonders() {
         <h2>Living image</h2>
         <p className="note">
           Tilt your device or move the pointer to shift the layers. Each layer moves at a different
-          speed to create depth».
+          speed to create depth.
         </p>
         <BreathingPicture />
       </section>

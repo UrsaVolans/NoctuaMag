@@ -202,6 +202,7 @@ export async function scanInBackground(
 }
 
 export function rubricOf(path: string): string {
+  if (!path.includes("/")) return "Notes";
   const top = path.split("/")[0];
   const map: Record<string, string> = {
     Atlas: "Knowledge",
@@ -210,7 +211,7 @@ export function rubricOf(path: string): string {
     "+": "Inbox",
     x: "System",
   };
-  return map[top] ?? "Notes";
+  return map[top] ?? top;
 }
 
 const KINDS: Record<string, string> = {
@@ -240,7 +241,7 @@ const KINDS: Record<string, string> = {
   kit: "Kit",
   daily: "Day",
   raw: "Transcript",
-  claude: "From Claude Claude",
+  claude: "From Claude",
 };
 
 export function splitTitle(title: string): { title: string; kind?: string } {
