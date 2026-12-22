@@ -26,6 +26,8 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 | `src/components/`    | Reader (`App`), layouts, constellation of links, ink title, living photo, paper switch |
 | `src/lib/`           | Reading the vault (`vault.ts`) and rendering Markdown (`render.ts`)                    |
 | `src/styles/app.css` | All styles                                                                             |
+| `e2e/`               | Screen tests in WebKit                                                                 |
+| `fixtures/`          | Fictitious practice vault for tests and demos                                          |
 | `server.ts`          | Production server: static files from `dist/client`, everything else to the application |
 | `Dockerfile`         | Production image; the deployment platform builds `main` with it                        |
 
@@ -38,7 +40,7 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 ## Delivering work
 
 - Work on a branch `issue-<number>-short-name` from a fresh `main`. Never push to `main`: it is deployed automatically. Work only through pull requests.
-- Before opening a pull request run `bun run lint`, `bun run format --check`, `bun run typecheck` and `bun run build`.
+- Before opening a pull request run `bun run check` (lint, format, types, unit tests and build) and `bun run test:e2e` (screen tests).
 - Put `Closes #<number>` in the pull-request description and in the message of the commit that finishes the task (`Refs #<number>` if the task is only partly done). Set the issue label to `status: in review`.
 - When you stop before the task is finished, leave a comment: what is done, what remains, the branch name.
 - Any contributor may review and merge a pull request with green CI. Remarks go in a single comment, as a list.

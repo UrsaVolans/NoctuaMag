@@ -1,0 +1,154 @@
+// The path of a reader: open the practice vault, find a note, read it to the end,
+// follow a star. Every word must become visible at each screen size.
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { type Browser, type Page, webkit } from "playwright";
+import { VAULT_DIR } from "../fixtures/practice-vault";
+
+const origin = process.env.E2E_URL;
+if (!origin) throw new Error("Run the screen tests with: bun run test:e2e");
+
+const SCREENS = [
+  { name: "phone", width: 390, height: 844 },
+  { name: "tablet", width: 820, height: 1180 },
+  { name: "computer", width: 1440, height: 900 },
+];
+const TITLES = [...new Bun.Glob("**/*.md").scanSync(VAULT_DIR)]
+  .map((path) => path.split("/").pop()!.replace(/\.md$/, "").normalize("NFC"))
+  .sort();
+
+let browser: Browser;
+beforeAll(async () => {
+  browser = await webkit.launch();
+});
+afterAll(() => browser?.close());
+
+async function openVault(screen: { width: number; height: number }) {
+  const context = await browser.newContext({
+    viewport: { width: screen.width, height: screen.height },
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(origin!, { waitUntil: "networkidle" });
+  await page.setInputFiles("input[type=file]", VAULT_DIR);
+  await page.waitForSelector(".toc");
+  return { page, errors, close: () => context.close() };
+}
+
+async function openNote(page: Page, title: string) {
+  if (!(await page.locator(".search").count())) await page.locator(".masthead-sm").click();
+  await page.fill(".search", title);
+  // Search results have no numbers; the plain contents do.
+  await page.waitForFunction(() => !document.querySelector(".toc-list .num"));
+  await page.locator(".toc-list button").first().click();
+  await page.waitForSelector(".pageno");
+  // The reader measures its columns again 400 ms after opening.
+  await page.waitForTimeout(500);
+}
+
+const position = async (page: Page) => {
+  const [now, total] = (await page.locator(".pageno span").innerText()).split("/").map(Number);
+  return { now, total };
+};
+
+async function nextPage(page: Page) {
+  const { now } = await position(page);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(
+    (n) => Number(document.querySelector(".pageno span")?.textContent?.split("/")[0]) === n,
+    now + 1,
+  );
+}
+
+// Words of the article, numbered in order, with those fully visible on this page
+// and those drawn over the opening picture.
+const lookAtPage = (page: Page) =>
+  page.evaluate(() => {
+    const view = document.querySelector(".viewport")!.getBoundingClientRect();
+    const pictures = [...document.querySelectorAll(".living canvas, .living img")].map((el) =>
+      el.getBoundingClientRect(),
+    );
+    const words: string[] = [];
+    const visible: number[] = [];
+    const covering: string[] = [];
+    for (const root of document.querySelectorAll(".art-head, .body, .living figcaption")) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const match of node.textContent!.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          const boxes = [...range.getClientRects()].filter((b) => b.width > 0);
+          // Line boxes are taller than letters, so allow a quarter of their height.
+          const inside = boxes.every(
+            (b) =>
+              b.left >= view.left - 2 &&
+              b.right <= view.right + 2 &&
+              b.top >= view.top - b.height / 4 &&
+              b.bottom <= view.bottom + b.height / 4,
+          );
+          if (boxes.length && inside) visible.push(words.length);
+          const covers = boxes.some((b) =>
+            pictures.some(
+              (p) =>
+                b.left < p.right - 1 &&
+                b.right > p.left + 1 &&
+                b.top + 4 < p.bottom &&
+                b.bottom - 4 > p.top,
+            ),
+          );
+          if (covers) covering.push(match[0]);
+          words.push(match[0]);
+        }
+      }
+    }
+    return { words, visible, covering };
+  });
+
+for (const screen of SCREENS) {
+  describe(`${screen.name}, ${screen.width} px`, () => {
+    test("a note is found, read to its last page, and a star opens another", async () => {
+      const { page, errors, close } = await openVault(screen);
+      await openNote(page, "Blank spaces on the map");
+      expect(await page.locator(".headline").innerText()).toBe("Blank spaces on the map");
+      const { total } = await position(page);
+      for (let i = 1; i < total; i++) await nextPage(page);
+      expect(await position(page)).toEqual({ now: total, total });
+
+      const star = page.locator(".page.end .star", { hasText: "Ada Lindqvist" });
+      await star.locator("text").click();
+      await page.waitForFunction(
+        () => document.querySelector(".headline")?.textContent === "Ada Lindqvist",
+      );
+      expect((await position(page)).now).toBe(1);
+      expect(errors).toEqual([]);
+      await close();
+    });
+
+    test("every word of every note can be read", async () => {
+      const { page, errors, close } = await openVault(screen);
+      const problems: string[] = [];
+      for (const title of TITLES) {
+        await openNote(page, title);
+        const { total } = await position(page);
+        const seen = new Set<number>();
+        let words: string[] = [];
+        for (let i = 1; i <= total; i++) {
+          const look = await lookAtPage(page);
+          words = look.words;
+          look.visible.forEach((n) => seen.add(n));
+          if (look.covering.length)
+            problems.push(`${title}, page ${i}: text over the picture: ${look.covering.join(" ")}`);
+          if (i < total) await nextPage(page);
+        }
+        if (!words.length) problems.push(`${title}: no text`);
+        const hidden = words.filter((_, n) => !seen.has(n));
+        if (hidden.length) problems.push(`${title}: never visible: ${hidden.join(" ")}`);
+      }
+      expect(problems).toEqual([]);
+      expect(errors).toEqual([]);
+      await close();
+    });
+  });
+}
