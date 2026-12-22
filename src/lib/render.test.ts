@@ -63,6 +63,49 @@ describe("links in text", () => {
   });
 });
 
+describe("unusual links", () => {
+  test("a bare percent sign in an address does no harm", () => {
+    expect(prepare("Text ![](100%.jpg)").body).toBe("Text ");
+    expect(prepare("[x](100%.md)").body).toBe("[x](100%.md)");
+  });
+  test("a labelled link in a table finds its note", () => {
+    expect(prepare("| [[Tea (idea)\\|cup]] |").body).toBe(
+      '| <a class="wl" data-note="F/Tea (idea).md">cup</a> |',
+    );
+    expect(prepare("| ![[one.jpg\\|300]] |").hero).toEqual({ path: "one.jpg", alt: "" });
+  });
+});
+
+describe("code", () => {
+  const same = (text: string) => expect(prepare(text).body).toBe(text);
+  test("inline code stays as written", () => {
+    same("Write `[[Tea (idea)]]` or ``==a ` b==`` here");
+    same("`%% not a comment %%`");
+  });
+  test("fenced code stays as written", () => {
+    same("```md\n[[Tea (idea)]]\n==x== ![[one.jpg]]\n```\nafter");
+    same("~~~\n[[Tea (idea)]]\n~~~");
+    same("> ```\n> [[Tea (idea)]]\n> ```");
+    same("1. ```\n   [[Tea (idea)]]\n   ```");
+    same("Not closed\n```\n[[Tea (idea)]]");
+  });
+  test("text around code is still converted", () => {
+    const { body } = prepare("`a` [[Tea (idea)]] ==b== `$1 $&`\n```\n[[x]]\n```\n==c==");
+    expect(body).toBe(
+      '`a` <a class="wl" data-note="F/Tea (idea).md">Tea</a> <mark>b</mark> `$1 $&`\n```\n[[x]]\n```\n<mark>c</mark>',
+    );
+  });
+  test("a lone backtick changes nothing", () => {
+    expect(prepare("5` and [[Tea (idea)]]").body).toContain(">Tea</a>");
+  });
+  test("code inside a comment is hidden with it", () => {
+    expect(prepare("A%% `x` it`s %%B `c`").body).toBe("AB `c`");
+  });
+  test("a picture after long code is not a lead picture", () => {
+    expect(prepare(`\`\`\`\n${"x\n".repeat(400)}\`\`\`\n![[one.jpg]]`).hero).toBeUndefined();
+  });
+});
+
 describe("text", () => {
   test("comments and query blocks are removed", () => {
     expect(prepare("A%% hidden\nnote %%B").body).toBe("AB");

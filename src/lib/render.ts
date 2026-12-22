@@ -2,7 +2,16 @@
 // embeds as markup, with callouts as asides. Runs in the browser.
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
-import { type Vault, findFile, resolve, splitFrontmatter, splitTitle } from "./vault";
+import {
+  type Vault,
+  decodeAddress,
+  findFile,
+  replaceCode,
+  resolve,
+  splitFrontmatter,
+  splitLink,
+  splitTitle,
+} from "./vault";
 
 export type Article = {
   html: string;
@@ -32,15 +41,20 @@ export function prepareBody(
   raw: string,
   vault: Vault,
 ): { body: string; hero?: Article["hero"]; words: number } {
+  // Code is set aside while links are converted, so that it stays as written.
+  // The stand-in keeps the length of the code, because the place of a picture matters.
+  const code: string[] = [];
+  const setAside = (s: string) => `\uE000${code.push(s) - 1}\uE001`.padEnd(s.length, "\uE001");
+  const putBack = (s: string) => s.replace(/\uE000(\d+)\uE001+/g, (_m, i: string) => code[+i]);
+
   let body = raw
-    .replace(/%%[\s\S]*?%%/g, "")
     .replace(/```(dataview|dataviewjs|base|query|tasks)[\s\S]*?```/g, "")
-    .replace(/(^|\n)> ?```(dataview|dataviewjs|base|query)[\s\S]*?\n> ?```/g, "\n")
-    .replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
+    .replace(/(^|\n)> ?```(dataview|dataviewjs|base|query)[\s\S]*?\n> ?```/g, "\n");
+  body = replaceCode(body, setAside).replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
 
   let hero: Article["hero"];
   body = body.replace(/!\[\[([^\]\n]+?)\]\]/g, (_m, inner: string, offset: number) => {
-    const [target, alias] = inner.split("|");
+    const [target, alias] = splitLink(inner);
     if (IMG.test(target.split("#")[0])) {
       const f = findFile(vault, target);
       if (!f) return "";
@@ -67,7 +81,7 @@ export function prepareBody(
         }
         return m;
       }
-      const f = findFile(vault, decodeURIComponent(src));
+      const f = findFile(vault, decodeAddress(src));
       if (!f) return "";
       if (!hero && offset < 600) {
         hero = { path: f.name, alt };
@@ -77,13 +91,16 @@ export function prepareBody(
     },
   );
   body = body.replace(/\[\[([^\]\n]+?)\]\]/g, (_m, inner: string) => {
-    const [target, alias] = inner.split("|");
+    const [target, alias] = splitLink(inner);
     const path = resolve(vault, target);
     const label = alias || linkLabel(target);
     return path
       ? `<a class="wl" data-note="${esc(path)}">${esc(label)}</a>`
       : `<span class="wl-missing">${esc(label)}</span>`;
   });
+
+  body = putBack(body);
+  if (hero) hero.alt = putBack(hero.alt);
 
   const plain = body.replace(/<[^>]+>/g, " ").replace(/[#>*_`\-\[\]()]/g, " ");
   const words = plain.split(/\s+/).filter(Boolean).length;
