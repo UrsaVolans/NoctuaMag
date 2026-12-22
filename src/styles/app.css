@@ -461,6 +461,20 @@ button {
   margin: 0.2rem 0 0.4rem;
   line-height: 1.05;
 }
+.other-vault {
+  float: right;
+  margin: 0 0 0.6rem 1rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.other-vault:hover {
+  border-color: var(--gold);
+}
 .crumbs {
   font-size: 0.9rem;
   color: var(--ink-soft);
