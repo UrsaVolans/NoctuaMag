@@ -599,7 +599,10 @@ function Reader({
     </footer>
   );
 
-  const coverless = !hero && size !== "short";
+  // A short note is one flow: the picture, then the headline and text. Text that
+  // does not fit continues on the next page.
+  const short = size === "short";
+  const coverless = !hero || short;
   return (
     <Pager
       size={size}
@@ -608,17 +611,15 @@ function Reader({
           <>
             {head}
             {hero}
-            {size === "short" && body}
           </>
         )
       }
       flow={
-        size === "short" ? null : (
-          <>
-            {coverless && head}
-            {body}
-          </>
-        )
+        <>
+          {short && hero}
+          {coverless && head}
+          {body}
+        </>
       }
       end={footer}
       onPrev={prev ? () => onGo(prev) : undefined}
@@ -649,7 +650,7 @@ function Pager({
   const [page, setPage] = useState(0);
   const [turning, setTurning] = useState<"next" | "prev" | null>(null);
   const gap = 40;
-  const cols = dim.w >= 1100 ? 3 : dim.w >= 680 ? 2 : 1;
+  const cols = size === "short" ? (dim.w >= 900 ? 2 : 1) : dim.w >= 1100 ? 3 : dim.w >= 680 ? 2 : 1;
   const colW = (dim.w + gap) / cols - gap;
 
   useLayoutEffect(() => {
@@ -747,9 +748,14 @@ function Pager({
           {flow && (
             <section
               ref={flowRef}
-              className="page flow"
+              className={`page flow cols-${cols}`}
               style={
-                { height: dim.h, "--colw": `${colW}px`, "--gap": `${gap}px` } as React.CSSProperties
+                {
+                  height: dim.h,
+                  "--colw": `${colW}px`,
+                  "--gap": `${gap}px`,
+                  "--pageh": `${dim.h}px`,
+                } as React.CSSProperties
               }
             >
               {flow}
