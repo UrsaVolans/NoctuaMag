@@ -735,7 +735,15 @@ button {
 .body li {
   margin: 0.2em 0;
 }
-.body ul li::marker {
+.body ol {
+  list-style: decimal;
+  padding-left: 2.4em;
+}
+.body ol > li::marker {
+  color: var(--gold);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.body ul > li::marker {
   color: var(--gold);
   content: "◆  ";
   font-size: 0.6em;
