@@ -8,7 +8,9 @@
     "start": "bun run server.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint .",
-    "format": "oxfmt ."
+    "format": "oxfmt .",
+    "test": "bun test src",
+    "check": "bun run lint && bun run format --check && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
     "@fontsource-variable/literata": "^5.3.1",

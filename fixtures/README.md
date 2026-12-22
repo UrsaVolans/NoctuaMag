@@ -34,3 +34,7 @@ All pictures are released under [CC0](https://creativecommons.org/publicdomain/z
 | `misty-creek.jpg`   | Alex Iby    | [Misty forest creek](<https://commons.wikimedia.org/wiki/File:Misty_forest_creek_(Unsplash).jpg>)             |
 | `autumn-forest.jpg` | Alessio Lin | [Autumn in a misty forest](<https://commons.wikimedia.org/wiki/File:Autumn_in_a_misty_forest_(Unsplash).jpg>) |
 | `cup-of-tea.jpg`    | Fitrah 9131 | [A cup of warm tea](https://commons.wikimedia.org/wiki/File:A_cup_of_warm_tea.jpg)                            |
+
+## In tests
+
+`practice-vault.ts` reads the vault from disk for unit tests (`bun run test`). It also builds small vaults in memory for single cases.

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type Issue, dateKey, folderIssue } from "~/lib/issue";
 import { type Article, renderNote } from "~/lib/render";
 import {
   type Note,
@@ -17,7 +18,6 @@ import { LivingPhoto } from "./LivingPhoto";
 import { PaperSwitch } from "./PaperSwitch";
 
 type Mode = "pages";
-type Issue = { title: string; order: string[]; folder?: string };
 
 const store = {
   get: (k: string) => {
@@ -42,21 +42,6 @@ const fmtDate = (n: Note) => {
     ? d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" })
     : "";
 };
-const dateKey = (n: Note) => (n.created ? +new Date(n.created) : n.mtime) || 0;
-
-function folderIssue(vault: Vault, folder: string, sort: "date" | "abc"): Issue {
-  const list = [...vault.notes.values()].filter((n) => n.folder === folder);
-  list.sort(
-    sort === "abc"
-      ? (a, b) => a.title.localeCompare(b.title, "en")
-      : (a, b) => dateKey(b) - dateKey(a),
-  );
-  return {
-    title: folder ? folder.split("/").pop()! : vault.name,
-    order: list.map((n) => n.path),
-    folder,
-  };
-}
 
 export function App() {
   const [vault, setVault] = useState<Vault | null>(null);

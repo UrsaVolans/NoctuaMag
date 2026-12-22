@@ -26,8 +26,12 @@ const linkLabel = (target: string) =>
 
 const marked = new Marked({ gfm: true, breaks: true });
 
-export function renderNote(text: string, vault: Vault): Article {
-  const { data, body: raw } = splitFrontmatter(text);
+// Replace Obsidian syntax with markup and take out the lead picture.
+// This part needs no browser, so unit tests cover it directly.
+export function prepareBody(
+  raw: string,
+  vault: Vault,
+): { body: string; hero?: Article["hero"]; words: number } {
   let body = raw
     .replace(/%%[\s\S]*?%%/g, "")
     .replace(/```(dataview|dataviewjs|base|query|tasks)[\s\S]*?```/g, "")
@@ -83,6 +87,12 @@ export function renderNote(text: string, vault: Vault): Article {
 
   const plain = body.replace(/<[^>]+>/g, " ").replace(/[#>*_`\-\[\]()]/g, " ");
   const words = plain.split(/\s+/).filter(Boolean).length;
+  return { body, hero, words };
+}
+
+export function renderNote(text: string, vault: Vault): Article {
+  const { data, body: raw } = splitFrontmatter(text);
+  const { body, hero, words } = prepareBody(raw, vault);
 
   const html = DOMPurify.sanitize(marked.parse(body, { async: false }) as string, {
     ADD_ATTR: ["data-note", "data-vault-src"],
