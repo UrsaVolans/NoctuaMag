@@ -10,6 +10,7 @@
     "lint": "oxlint .",
     "format": "oxfmt .",
     "test": "bun test src",
+    "test:e2e": "bun e2e/run.ts",
     "check": "bun run lint && bun run format --check && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
+    "playwright": "^1.66.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }

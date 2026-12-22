@@ -38,3 +38,5 @@ All pictures are released under [CC0](https://creativecommons.org/publicdomain/z
 ## In tests
 
 `practice-vault.ts` reads the vault from disk for unit tests (`bun run test`). It also builds small vaults in memory for single cases.
+
+The screen tests (`bun run test:e2e`) open the vault in WebKit on a phone, a tablet and a computer, and check that every word of every note can be read. Install the browser once with `bunx playwright install webkit`.
