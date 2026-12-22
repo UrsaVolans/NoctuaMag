@@ -6,21 +6,22 @@ To try it, open Noctua, choose **Open vault** and pick `fixtures/vault`.
 
 ## What it covers
 
-| Case                                       | Where to look                                                          |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
-| One-line thoughts                          | `Atlas/Ideas/Patience (idea).md`, `Silence (idea).md`                  |
-| Long essay                                 | `Atlas/Sources/The lighthouse that kept a diary (note).md`             |
-| Nested and numbered lists, checkboxes      | `Efforts/Winter garden (list).md`, `How to fold a map`                 |
-| Table and code block                       | `Atlas/Sources/Paper sizes (reference).md`                             |
-| Open and folded callouts                   | `Atlas/Sources/The Slow Harbour (book).md`                             |
-| Portrait pictures                          | `Atlas/Ideas/Night garden.md`, `Efforts/Tea at four.md`                |
-| Landscape picture with a relative path     | `Calendar/Morning fog.md`                                              |
-| Daily notes                                | `Calendar/Daily/`                                                      |
-| Aliases, links in metadata, section links  | `Blank spaces on the map`, `The lighthouse that kept a diary`          |
-| Links to notes that do not exist           | `Three kinds of light` (Lamp oil), `Winter garden` (Unplanned flowers) |
-| Reading order from links                   | `Letters/Letters from the harbour (list).md`                           |
-| Russian notes and folder name              | `Дневник/`                                                             |
-| Top folder without a built-in section name | `Letters/`, `Дневник/`                                                 |
+| Case                                          | Where to look                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------- |
+| One-line thoughts                             | `Atlas/Ideas/Patience (idea).md`, `Silence (idea).md`                  |
+| Long essay                                    | `Atlas/Sources/The lighthouse that kept a diary (note).md`             |
+| Nested and numbered lists, checkboxes         | `Efforts/Winter garden (list).md`, `How to fold a map`                 |
+| Table and code block                          | `Atlas/Sources/Paper sizes (reference).md`                             |
+| Open and folded callouts                      | `Atlas/Sources/The Slow Harbour (book).md`                             |
+| Portrait pictures                             | `Atlas/Ideas/Night garden.md`, `Efforts/Tea at four.md`                |
+| Landscape picture with a relative path        | `Calendar/Morning fog.md`                                              |
+| Daily notes                                   | `Calendar/Daily/`                                                      |
+| Aliases, links in metadata, section links     | `Blank spaces on the map`, `The lighthouse that kept a diary`          |
+| Links to notes that do not exist              | `Three kinds of light` (Lamp oil), `Winter garden` (Unplanned flowers) |
+| Links in tables, code and with a percent sign | `Atlas/Sources/How we write things down (reference).md`                |
+| Reading order from links                      | `Letters/Letters from the harbour (list).md`                           |
+| Russian notes and folder name                 | `Дневник/`                                                             |
+| Top folder without a built-in section name    | `Letters/`, `Дневник/`                                                 |
 
 Notes are left out of automatic formatting, so that their Markdown stays exactly as written.
 

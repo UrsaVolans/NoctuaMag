@@ -89,8 +89,32 @@ export function splitFrontmatter(text: string): { data: Record<string, unknown>;
 const asList = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(String) : typeof v === "string" && v ? [v] : [];
 
+// Split "Note|label". Inside a table Obsidian writes the bar as "\\|".
+export function splitLink(inner: string): [target: string, label?: string] {
+  const [target, label] = inner.split(/\\?\|/);
+  return [target, label];
+}
+
+// Decode an address such as "My%20note.md". A bare "%" is kept as written.
+export function decodeAddress(address: string): string {
+  try {
+    return decodeURIComponent(address);
+  } catch {
+    return address;
+  }
+}
+
+// Comments, fenced code and inline code, whichever starts first.
+const COMMENT_OR_CODE =
+  /%%[\s\S]*?%%|^[ \t>]*(?:(?:[-*+]|\d+\.)[ \t]+)?(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t>]*\1[`~]*[ \t]*$|$(?![\s\S]))|(?<!`)(`+)(?!`)[^\n]*?[^`\n]\2(?!`)/gm;
+
+// Remove comments and pass every piece of code to a function that replaces it.
+export function replaceCode(text: string, replace: (code: string) => string): string {
+  return text.replace(COMMENT_OR_CODE, (m) => (m.startsWith("%%") ? "" : replace(m)));
+}
+
 export function linkTarget(raw: string): string {
-  return raw.split("|")[0].split("#")[0].split("^")[0].trim();
+  return splitLink(raw)[0].split("#")[0].split("^")[0].trim();
 }
 
 export function resolve(vault: Pick<Vault, "byName" | "notes">, raw: string): string | undefined {
@@ -150,8 +174,9 @@ export async function scanNote(vault: Vault, path: string): Promise<void> {
   for (const al of n.aliases) if (!vault.byName.has(key(al))) vault.byName.set(key(al), n.path);
   if (data.created) n.created = String(data.created).slice(0, 10);
   const inBody: string[] = [];
-  for (const m of body.replace(/%%[\s\S]*?%%/g, "").matchAll(WIKI)) inBody.push(m[1]);
-  for (const m of body.matchAll(MDLINK)) inBody.push(decodeURIComponent(m[1]));
+  const prose = replaceCode(body, () => " ");
+  for (const m of prose.matchAll(WIKI)) inBody.push(m[1]);
+  for (const m of prose.matchAll(MDLINK)) inBody.push(decodeAddress(m[1]));
   const fm: string[] = [];
   for (const m of `${asList(data.up).join(" ")} ${asList(data.related).join(" ")}`.matchAll(WIKI))
     fm.push(m[1]);

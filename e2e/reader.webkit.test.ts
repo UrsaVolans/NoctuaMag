@@ -106,6 +106,18 @@ const lookAtPage = (page: Page) =>
     return { words, visible, covering };
   });
 
+test("a note with unusual links opens, and its code is shown as written", async () => {
+  const { page, errors, close } = await openVault(SCREENS[2]);
+  await openNote(page, "How we write things down");
+  expect(await page.locator(".body code").allInnerTexts()).toEqual([
+    "[[Tea at four]]",
+    "[[Night garden]]\n==bright==\n",
+  ]);
+  expect(await page.locator(".body td .wl").allInnerTexts()).toEqual(["the keeper", "Tea at four"]);
+  expect(errors).toEqual([]);
+  await close();
+});
+
 for (const screen of SCREENS) {
   describe(`${screen.name}, ${screen.width} px`, () => {
     test("a note is found, read to its last page, and a star opens another", async () => {

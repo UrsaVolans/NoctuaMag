@@ -45,6 +45,7 @@ describe("links", () => {
     expect(linkTarget("Note|label")).toBe("Note");
     expect(linkTarget("Note#Part|label")).toBe("Note");
     expect(linkTarget("Note^block")).toBe("Note");
+    expect(linkTarget("Note\\|label in a table")).toBe("Note");
   });
   test("find notes by path, by name in any case, and by alias", async () => {
     const v = await scanned([file("F/Note.md", "---\naliases: [Other]\n---\n")]);
@@ -72,6 +73,21 @@ describe("links", () => {
   test("inside comments are ignored", async () => {
     const v = await scanned([file("A.md", "%% [[B]] %%"), file("B.md")]);
     expect(v.notes.get("A.md")!.links).toEqual([]);
+  });
+});
+
+describe("unusual notes", () => {
+  test("an address with a bare percent sign does not stop indexing", async () => {
+    const v = await scanned([file("A.md", "[x](100%.md) [[B]]"), file("B.md"), file("100%.md")]);
+    expect(v.notes.get("A.md")!.links.sort()).toEqual(["100%.md", "B.md"]);
+  });
+  test("links inside code are examples, not links", async () => {
+    const v = await scanned([
+      file("A.md", "`[[B]]`\n```\n[[B]]\n```\n[[C]]"),
+      file("B.md"),
+      file("C.md"),
+    ]);
+    expect(v.notes.get("A.md")!.links).toEqual(["C.md"]);
   });
 });
 
@@ -145,8 +161,8 @@ describe("background indexing", () => {
 describe("practice vault", () => {
   test("is read in full", async () => {
     const v = await practiceVault();
-    expect(v.notes.size).toBe(28);
-    expect(v.scanned.size).toBe(28);
+    expect(v.notes.size).toBe(29);
+    expect(v.scanned.size).toBe(29);
     expect(resolve(v, "The keeper")).toBe("Atlas/People/Tomas Vale.md");
     expect(resolve(v, "Lamp oil")).toBeUndefined();
     expect(v.notes.get("Letters/Letters from the harbour (list).md")!.order).toEqual([
