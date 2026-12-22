@@ -1,49 +1,46 @@
 # Noctua
 
-![CI](https://github.com/UrsaVolans/NoctuaMag/actions/workflows/ci.yml/badge.svg)
-![Bun](https://img.shields.io/badge/runtime-Bun-fbf0df?logo=bun&logoColor=black)
-![TanStack Start](https://img.shields.io/badge/TanStack-Start-ff4154?logo=react&logoColor=white)
+**A magic lens for your notes.** You look at an ordinary note and see a magazine page.
 
-**Read your own notes as a living magazine.** Open an Obsidian vault in the browser and Noctua lays the notes out as magazine pages: a different layout for every note, a map of links between them, and a little quiet magic in the typography. Notion and Google Docs are planned as further sources.
+![A note opened in Noctua as a magazine page](docs/screenshot-article.webp)
 
-**Live:** https://noctuamag.sansart.me · **Status:** prototype
+<sub>A fictitious note. Photo: Pascal Debrunner, Unsplash.</sub>
 
-![Noctua start page](docs/screenshot-home.webp)
+Noctua opens a folder of Markdown notes, such as an Obsidian vault, right in the browser. It is a small personal project, made for one reader who loves writing notes and wants to love rereading them too.
 
-## What it does
+**Try it:** https://noctuamag.sansart.me
 
-- **Your notes never leave your device.** The vault is read directly in the browser, read-only. The server never stores note text: not in a database, not in logs, not in a cache.
-- **Magazine layouts.** Each note gets a layout that suits its content (poster, asymmetry, full-page thought, margin notes, photo spreads, dossier list), and consecutive notes use different layouts so pages keep their rhythm. A gallery with fictitious notes is at [`/layouts`](https://noctuamag.sansart.me/layouts).
-- **Constellation of links.** Each page prints a map of the note's links, with direct neighbors bright and second-degree neighbors faint.
-- **Effects.** Titles appear as spreading ink, photos come alive with drifting fog and depth on tilt, and the paper tone can be switched between Cream, Light and Mist. Demo at [`/wonders`](https://noctuamag.sansart.me/wonders). All motion respects `prefers-reduced-motion`.
-- **Safe rendering.** Markdown is rendered with marked and sanitized with DOMPurify; front matter, aliases, wikilinks and markdown links are indexed in memory only.
+## What it does today
 
-## How it is built
+- **Turns notes into pages.** Large headlines, drop caps, columns and pull quotes, with pages that turn.
+- **Draws the links.** A constellation shows the notes around the one you are reading. Every star opens a note.
+- **Brings pictures to life.** The opening photo has drifting fog, moving light and a little depth.
+- **Finds its way around.** Contents by folder, search by title, and three paper tones.
+- **Keeps notes at home.** The browser reads them on your own device.
 
-Noctua is built by AI coding agents working from GitHub issues, with every change reviewed by the author. Contributors, human or agent, follow [AGENTS.md](AGENTS.md): core rules (notes never stored, original visuals only, selected files only for Google), branch per issue, checks before every pull request, and no direct pushes to `main`, which deploys automatically.
+## How to read
 
-**Stack:** TanStack Start and React on Bun, Tailwind, marked and DOMPurify, oxlint and oxfmt, the latest TypeScript. No database.
+1. Open the site and choose **Open vault**.
+2. Pick the folder with your notes.
+3. Choose any note and turn the pages with the arrows, a swipe or the keyboard.
 
-| Where                     | What it contains                                                                     |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `src/components/`         | Reader, layouts, constellation of links, ink title, living photo, paper switch       |
-| `src/lib/`                | Reading the vault (`vault.ts`) and rendering Markdown (`render.ts`)                  |
-| `src/routes/`             | Pages, including the `/layouts` and `/wonders` demos and the `/healthz` health check |
-| `server.ts`, `Dockerfile` | Production server and image                                                          |
+## What comes next
 
-## Run locally
+Each note will get a page design that suits it: a poster for a photo, a full page for a single thought, a dossier for a list. You can see these designs in the [layout gallery](https://noctuamag.sansart.me/layouts). After that come a cover for every issue, a night paper, and comfortable reading on a tablet and phone.
+
+The whole path is in the [plan](docs/PLAN.md).
+
+## Run it yourself
+
+With [Bun](https://bun.sh) installed:
 
 ```sh
 bun install
-bun run dev      # http://localhost:3001
+bun run dev
 ```
 
-Production build: `bun run build && bun run start`. Deployment builds `main` with the `Dockerfile`.
+Then open http://localhost:3001.
 
-Checks: `bun run lint`, `bun run format --check`, `bun run typecheck`, `bun run build`.
+Noctua is built with TanStack Start, React, Bun and Tailwind, by AI coding agents together with the author. The [contributor guide](AGENTS.md) describes how the work is organised, and the [security page](SECURITY.md) explains how to report a problem.
 
-## More
-
-- Contributing: [AGENTS.md](AGENTS.md)
-- Security: [SECURITY.md](SECURITY.md)
-- License: none yet (all rights reserved); the source is published for reading.
+The source is open for reading. All rights belong to the author.
