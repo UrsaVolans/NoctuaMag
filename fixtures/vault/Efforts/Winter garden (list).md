@@ -1,0 +1,13 @@
+---
+created: 2026-03-18
+---
+- Clean the glass on the north side
+- Sort the seeds
+  - keep the poppies dry
+  - give half of the beans away
+- [x] Repair the door
+- [ ] Label the pots
+- Ask [[Tomas Vale]] about the old stove
+- Order more twine
+- Plant something with no use at all
+- Leave one bed empty for [[Unplanned flowers]]
