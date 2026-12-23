@@ -2,6 +2,7 @@
 // embeds as markup, with callouts as asides. Runs in the browser.
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
+import type { NoteShape } from "./opening";
 import {
   NOTE_LINK,
   type Vault,
@@ -19,6 +20,7 @@ export type Article = {
   lead?: string;
   hero?: { path: string; alt: string };
   words: number;
+  shape: Omit<NoteShape, "words" | "picture">;
   tags: string[];
   pull?: string;
 };
@@ -175,5 +177,19 @@ export function renderNote(text: string, vault: Vault): Article {
     pull = cand;
   }
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : [];
-  return { html: root.innerHTML, lead, hero, words, tags, pull };
+  return { html: root.innerHTML, lead, hero, words, shape: shapeOf(root), tags, pull };
+}
+
+function shapeOf(root: HTMLElement): Article["shape"] {
+  const count = (el: Element) => el.textContent?.split(/\s+/).filter(Boolean).length ?? 0;
+  const blocks = Array.from(root.children);
+  const items = blocks
+    .filter((el) => el.matches("ul, ol"))
+    .flatMap((list) => Array.from(list.children));
+  return {
+    plain: blocks.every((el) => el.matches("p, blockquote")) && !root.querySelector("img"),
+    firstWords: blocks[0] ? count(blocks[0]) : 0,
+    items: items.length,
+    itemWords: items.reduce((sum, item) => sum + count(item), 0),
+  };
 }

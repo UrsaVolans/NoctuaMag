@@ -986,6 +986,27 @@ button {
 .page.cover .as-issue {
   margin: 1rem 0 0;
 }
+/* The other composition: the headline above the picture, or the picture on the right. */
+.page.cover[data-composition="1"][data-fit="wide"] {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.page.cover[data-composition="1"][data-fit="wide"] .art-head {
+  padding: 0 0 1.25rem;
+}
+.page.cover[data-composition="1"][data-fit="tall"] {
+  flex-direction: row-reverse;
+}
+.page.cover[data-composition="1"][data-fit="full"] .art-head {
+  inset: 0 0 auto;
+  padding: clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 4vw, 3.5rem) 7rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--shade) / 0.82),
+    rgb(var(--shade) / 0.72) calc(100% - 7rem),
+    transparent
+  );
+}
 .cover-caption {
   margin: 0.5rem 0 0;
   font-size: 0.8rem;
@@ -1095,42 +1116,191 @@ button {
   break-after: avoid;
 }
 
-/* Opening page, asymmetry: the headline takes the first column, the text the others. */
-.page.flow[data-opening="asym"] .art-head {
+/* Opening page of long notes and dossiers: the headline takes the first column, the text the others. */
+.page.flow[data-opening="headline"] .art-head {
   height: var(--pageh);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   break-after: column;
 }
-.page.flow[data-opening="asym"] .art-head > * {
+.page.flow[data-opening="headline"] .art-head > * {
   flex: none;
   max-width: 100%;
 }
-.page.flow[data-opening="asym"] .folio {
+.page.flow[data-opening="headline"] .folio {
   align-self: stretch;
 }
-.page.flow[data-opening="asym"] .art-head .headline {
+.page.flow[data-opening="headline"] .art-head .headline {
   /* A letter of the headline font is about 0.62 of its size wide */
   font-size: clamp(2rem, calc(var(--colw) / var(--longest) / 0.62), 5.5rem);
   line-height: 1;
   margin-top: auto;
 }
-.page.flow[data-opening="asym"] .byline {
+.page.flow[data-opening="headline"] .byline {
   margin-bottom: 0;
 }
-.page.flow[data-opening="asym"] .as-issue {
+.page.flow[data-opening="headline"] .as-issue {
   margin: 1rem 0 0;
 }
-.page.flow[data-opening="asym"] .body > :first-child {
+.page.flow[data-opening="headline"] .body > :first-child {
   margin-top: 0;
 }
 /* The drop cap is taller than its line; without room it shows in the column before. */
-.page.flow[data-opening="asym"] .body > p:first-child {
+.page.flow[data-opening="headline"] .body > p:first-child {
   padding-top: 0.4rem;
 }
 .page.flow .body :is(h2, h3, h4, .pull) {
   break-inside: avoid;
+}
+/* The other composition: the headline at the top, the details at the bottom. */
+.page.flow[data-opening="headline"][data-composition="1"] .headline {
+  margin-top: 0.3rem;
+}
+.page.flow[data-opening="headline"][data-composition="1"] .byline {
+  margin-top: auto;
+}
+
+/* Opening page of a short note: the thought fills the page, the title signs it. */
+.page.flow[data-opening="thought"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.page.flow[data-opening="thought"] .art-head {
+  display: contents;
+}
+.page.flow[data-opening="thought"] > *,
+.page.flow[data-opening="thought"] .art-head > * {
+  flex: none;
+  max-width: min(100%, 60rem);
+}
+.page.flow[data-opening="thought"] .folio {
+  align-self: stretch;
+  max-width: none;
+}
+.page.flow[data-opening="thought"] .kicker {
+  margin-top: auto;
+}
+.page.flow[data-opening="thought"] .kicker::before {
+  content: "✦ ❦ ✦";
+  display: block;
+  letter-spacing: 0.6em;
+  text-indent: 0.6em;
+  margin-bottom: 1rem;
+}
+.page.flow[data-opening="thought"] .body {
+  order: 1;
+  max-width: min(100%, 60rem);
+  margin: 1.25rem 0;
+  overflow-wrap: anywhere;
+}
+.page.flow[data-opening="thought"] .body > :first-child {
+  font-family: var(--head);
+  font-size: max(1.45rem, calc(var(--thought) * min(4.75rem, 10vw)));
+  font-style: normal;
+  line-height: 1.2;
+  hyphens: manual;
+  text-wrap: balance;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.page.flow[data-opening="thought"] .body > :first-child p {
+  margin: 0;
+  text-wrap: balance;
+}
+.page.flow[data-opening="thought"] .body > :not(:first-child) {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0;
+}
+.page.flow[data-opening="thought"] .art-head .headline {
+  order: 2;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  line-height: 1.25;
+  margin: 0.75rem 0 0.4rem;
+}
+.page.flow[data-opening="thought"] .art-head .headline::before {
+  content: "— ";
+  color: var(--gold);
+}
+.page.flow[data-opening="thought"] .lead {
+  order: 3;
+}
+.page.flow[data-opening="thought"] .byline {
+  order: 4;
+  margin-bottom: auto;
+}
+.page.flow[data-opening="thought"] .as-issue {
+  order: 5;
+}
+/* The other composition: the title at the top left, the thought at the bottom. */
+.page.flow[data-opening="thought"][data-composition="1"] {
+  align-items: flex-start;
+  text-align: left;
+}
+.page.flow[data-opening="thought"][data-composition="1"] .kicker {
+  margin-top: 0;
+}
+.page.flow[data-opening="thought"][data-composition="1"] .kicker::before,
+.page.flow[data-opening="thought"][data-composition="1"] .headline::before {
+  content: none;
+}
+.page.flow[data-opening="thought"][data-composition="1"] .headline {
+  order: 0;
+  margin-top: 0.3rem;
+}
+.page.flow[data-opening="thought"][data-composition="1"] .body {
+  margin-top: auto;
+  padding-top: 1.25rem;
+}
+.page.flow[data-opening="thought"][data-composition="1"] .byline {
+  margin-bottom: 0;
+}
+
+/* Dossier: the items of a list become numbered cards. */
+.page.flow[data-cards] .body > p:first-child::first-letter {
+  float: none;
+  font: inherit;
+  padding: 0;
+  color: inherit;
+}
+.page.flow[data-cards] .body input[type="checkbox"] {
+  accent-color: var(--gold);
+  margin-right: 0.35em;
+}
+.page.flow[data-cards] .body > :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+}
+.page.flow[data-cards] .body > :is(ul, ol) > li {
+  position: relative;
+  min-height: 4.6rem;
+  margin: 0;
+  padding: 1rem 0 1.2rem 4.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  break-inside: avoid;
+}
+.page.flow[data-cards] .body > :is(ul, ol) > li::marker {
+  content: none;
+}
+.page.flow[data-cards] .body > :is(ul, ol) > li::before {
+  content: counter(list-item, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1rem;
+  font-family: var(--head);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--gold);
+}
+.page.flow[data-cards] .body li > :is(ul, ol) {
+  font-size: 1.02rem;
+  margin: 0.4rem 0 0;
 }
 @media (min-width: 1100px) {
   .size-short.sheet.scroll .body {
