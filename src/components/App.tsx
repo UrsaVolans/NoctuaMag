@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Issue, dateKey, folderIssue } from "~/lib/issue";
-import { VISIBLE_SHARE, fitPicture } from "~/lib/opening";
+import { type Layout, VISIBLE_SHARE, chooseLayout, compositionOf, fitPicture } from "~/lib/opening";
 import { type Article, renderNote } from "~/lib/render";
 import {
   type Note,
@@ -19,9 +19,6 @@ import { LivingPhoto } from "./LivingPhoto";
 import { PaperSwitch } from "./PaperSwitch";
 
 type Mode = "pages";
-
-// Notes without a picture open with a large headline from this length on.
-const ASYM_WORDS = 300;
 
 const store = {
   get: (k: string) => {
@@ -472,6 +469,8 @@ function Reader({
   const [err, setErr] = useState("");
   const toUrl = useObjectUrls();
   const bodyRef = useRef<HTMLDivElement>(null);
+  // Kept while the note is open, even when indexing changes the order of the issue
+  const [composition] = useState(() => compositionOf(issue.order.indexOf(path)));
 
   useEffect(() => {
     let alive = true;
@@ -538,7 +537,15 @@ function Reader({
   const idx = issue.order.indexOf(path);
   const prev = idx > 0 ? issue.order[idx - 1] : undefined;
   const next = idx >= 0 && idx < issue.order.length - 1 ? issue.order[idx + 1] : undefined;
-  const size = art.words < 120 ? "short" : art.words < 900 ? "medium" : "long";
+  const layout = chooseLayout({ ...art.shape, words: art.words, picture: !!picture });
+  const size =
+    art.words < 120
+      ? layout === "dossier" && !picture
+        ? "brief"
+        : "short"
+      : art.words < 900
+        ? "medium"
+        : "long";
   const back = vault.backlinks.get(path) ?? new Set<string>();
   const ids = [...new Set([...note.links, ...back])].slice(0, 10);
   const stars: Star[] = ids.map((id) => ({
@@ -608,6 +615,10 @@ function Reader({
     <div
       ref={bodyRef}
       className="body"
+      // The fewer words a thought has, the larger it is
+      style={
+        { "--thought": Math.min(1, Math.sqrt(14 / Math.max(1, art.words))) } as React.CSSProperties
+      }
       onClick={onClick}
       dangerouslySetInnerHTML={{ __html: art.html }}
     />
@@ -642,11 +653,11 @@ function Reader({
 
   // A short note is one flow: the picture, then the headline and text. Text that
   // does not fit continues on the next page. A longer note with a picture has a cover.
-  const opening = !picture && art.words >= ASYM_WORDS ? "asym" : undefined;
   return (
     <Pager
       size={size}
-      opening={opening}
+      layout={layout}
+      composition={composition}
       cover={
         picture && size !== "short" ? (
           <>
@@ -670,29 +681,20 @@ function Reader({
   );
 }
 
-// The design of the opening page gives the headline the whole first column, and the
-// text continues in the columns after it. A headline and lead that are too tall for
-// one column return to the classic page, so that no text is cut.
-function setOpening(flow: HTMLElement, opening?: "asym") {
-  delete flow.dataset.opening;
-  const head = flow.querySelector<HTMLElement>(".art-head");
-  if (!opening || !head) return;
-  flow.dataset.opening = opening;
-  if (head.scrollHeight > head.clientHeight + 1) delete flow.dataset.opening;
-}
-
 function Pager({
   size,
-  opening,
+  layout,
+  composition,
   cover: wantedCover,
-  ratio = 1.5,
+  ratio,
   flow: flowOf,
   end,
   onPrev,
   onNext,
 }: {
   size: string;
-  opening?: "asym";
+  layout: Layout;
+  composition: 0 | 1;
   cover: React.ReactNode;
   ratio?: number;
   // The whole note, or only its text when the cover shows the rest
@@ -707,14 +709,27 @@ function Pager({
   const [bodyPages, setBodyPages] = useState(1);
   const [page, setPage] = useState(0);
   const [turning, setTurning] = useState<"next" | "prev" | null>(null);
-  // The page size on which the headline did not fit the cover
+  // The page size on which the opening page did not fit
   const [tooSmall, setTooSmall] = useState("");
   const coverRef = useRef<HTMLElement>(null);
-  const cover = tooSmall === `${dim.w}x${dim.h}` ? null : wantedCover;
+  const fits = tooSmall !== `${dim.w}x${dim.h}`;
+  const cover = fits ? wantedCover : null;
   const flow = flowOf(!cover);
-  const fit = fitPicture(ratio, dim.w || 1, dim.h || 1);
+  const fit = fitPicture(ratio ?? 1.5, dim.w || 1, dim.h || 1);
   const gap = 40;
-  const cols = size === "short" ? (dim.w >= 900 ? 2 : 1) : dim.w >= 1100 ? 3 : dim.w >= 680 ? 2 : 1;
+  const most = size === "short" || size === "brief" ? 2 : 3;
+  const twoFrom = size === "short" ? 900 : 680;
+  const columns = most === 3 && dim.w >= 1100 ? 3 : dim.w >= twoFrom ? 2 : 1;
+  // A design for the first page of the flow; a cover already has its own.
+  const opening =
+    cover || !fits || ratio
+      ? undefined
+      : layout === "thought"
+        ? "thought"
+        : columns > 1 && (layout === "asymmetry" || layout === "dossier")
+          ? "headline"
+          : undefined;
+  const cols = opening === "thought" ? 1 : columns;
   const colW = (dim.w + gap) / cols - gap;
 
   useLayoutEffect(() => {
@@ -725,21 +740,31 @@ function Pager({
     return () => ro.disconnect();
   }, []);
 
-  // On a low page the headline may leave no room for the picture. The note then
-  // opens as one flow, where everything continues on the next page.
+  // On a low page the headline may leave no room for the picture, or a thought may
+  // be too long. The note then opens as one classic flow, where everything continues
+  // on the next page.
   useLayoutEffect(() => {
-    const head = coverRef.current?.querySelector(".art-head");
-    if (!head || !dim.h) return;
-    const room = fit === "wide" ? dim.h * 0.7 : dim.h;
-    if (head.scrollHeight > room) setTooSmall(`${dim.w}x${dim.h}`);
+    if (!dim.h) return;
+    let room = dim.h;
+    let el = flowRef.current;
+    if (cover) {
+      el = coverRef.current?.querySelector<HTMLElement>(".art-head") ?? null;
+      if (fit === "wide") room *= 0.7;
+    } else if (opening === "headline") {
+      el = el?.querySelector<HTMLElement>(".art-head") ?? null;
+    } else if (opening !== "thought") return;
+    else if (el) el.style.width = `${dim.w}px`;
+    if (el && el.scrollHeight > room + 1) setTooSmall(`${dim.w}x${dim.h}`);
   });
+  // Measure again when the fonts are ready
+  const [, setFontsReady] = useState(false);
+  useEffect(() => void document.fonts.ready.then(() => setFontsReady(true)), []);
 
   useEffect(() => {
     const el = flowRef.current;
     if (!el || !dim.w || !flow) return;
     const measure = () => {
       el.style.width = `${dim.w}px`;
-      setOpening(el, cols > 1 ? opening : undefined);
       const pages = Math.max(1, Math.ceil((el.scrollWidth + gap) / (dim.w + gap) - 0.01));
       setBodyPages(pages);
       el.style.width = `${pages * (dim.w + gap) - gap}px`;
@@ -819,12 +844,13 @@ function Pager({
               ref={coverRef}
               className="page cover"
               data-fit={fit}
+              data-composition={composition}
               style={
                 {
                   width: dim.w,
                   height: dim.h,
-                  "--tallest": `${dim.w / ratio / VISIBLE_SHARE}px`,
-                  "--widest": `${dim.h * ratio}px`,
+                  "--tallest": `${dim.w / (ratio ?? 1.5) / VISIBLE_SHARE}px`,
+                  "--widest": `${dim.h * (ratio ?? 1.5)}px`,
                 } as React.CSSProperties
               }
             >
@@ -835,6 +861,9 @@ function Pager({
             <section
               ref={flowRef}
               className={`page flow cols-${cols}`}
+              data-opening={opening}
+              data-composition={composition}
+              data-cards={layout === "dossier" || undefined}
               style={
                 {
                   height: dim.h,

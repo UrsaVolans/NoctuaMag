@@ -187,6 +187,50 @@ test("the opening page adapts to the shape of its picture", async () => {
   }
 });
 
+test("a short thought fills the page, and neighbours are composed differently", async () => {
+  const { page, errors, close } = await openVault(SCREENS[3]);
+  await page.fill(".search", "On beginnings");
+  await page.locator(".toc-list button").first().click();
+  const flow = page.locator(".page.flow");
+  const compositions: (string | null)[] = [];
+  for (const title of ["On beginnings", "Unfinished things", "Silence"]) {
+    await page.waitForFunction(
+      (t) => document.querySelector(".headline")?.textContent === t,
+      title,
+    );
+    expect(await flow.getAttribute("data-opening")).toBe("thought");
+    const size = await page
+      .locator(".body > :first-child")
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThan(40);
+    compositions.push(await flow.getAttribute("data-composition"));
+    await nextPage(page);
+    await page.locator(".prevnext button").last().click();
+  }
+  expect(compositions[1]).not.toBe(compositions[0]!);
+  expect(compositions[2]).toBe(compositions[0]!);
+  expect(errors).toEqual([]);
+  await close();
+});
+
+test("a list becomes numbered cards with its nested items, checkboxes and links", async () => {
+  const { page, errors, close } = await openVault(SCREENS[0]);
+  await openNote(page, "Winter garden");
+  expect(await page.locator(".page.flow[data-cards]").count()).toBe(1);
+  expect(await page.locator(".body > ul > li").count()).toBe(8);
+  expect(await page.locator(".body li li").count()).toBe(2);
+  expect(
+    await page.locator(".body input").evaluateAll((all) => all.map((el) => el.matches(":checked"))),
+  ).toEqual([true, false]);
+  expect((await position(page)).total).toBe(3); // The list continues on the second page
+  await page.locator(".body .wl", { hasText: "Tomas Vale" }).click();
+  await page.waitForFunction(
+    () => document.querySelector(".headline")?.textContent === "Tomas Vale",
+  );
+  expect(errors).toEqual([]);
+  await close();
+});
+
 test("a tall headline on a low screen returns to the classic page", async () => {
   const { page, errors, close } = await openVault(SCREENS[1]);
   await openNote(page, "The lighthouse that kept a diary");
