@@ -133,7 +133,9 @@ export function findFile(vault: Vault, raw: string): VFile | undefined {
 }
 
 const WIKI = /!?\[\[([^\]\n]+?)\]\]/g;
-const MDLINK = /\[[^\]\n]*\]\(([^)\s]+\.md)\)/g;
+// A Markdown link to a note: "[label](Folder/My%20note%20(idea).md#part)", without web addresses.
+export const NOTE_LINK =
+  /(?<!!)\[([^[\]\n]*)\]\(<?(?![a-z][a-z\d+.-]*:|\/\/)((?:[^()<>\s]|\([^()\s]*\))+\.md)(#[^()<>\s]*)?>?(?:\s+"[^"\n]*")?\)/gi;
 
 // Build the initial index from filenames without reading note contents.
 export function indexVault(name: string, files: VFile[]): Vault {
@@ -176,7 +178,7 @@ export async function scanNote(vault: Vault, path: string): Promise<void> {
   const inBody: string[] = [];
   const prose = replaceCode(body, () => " ");
   for (const m of prose.matchAll(WIKI)) inBody.push(m[1]);
-  for (const m of prose.matchAll(MDLINK)) inBody.push(decodeAddress(m[1]));
+  for (const m of prose.matchAll(NOTE_LINK)) inBody.push(decodeAddress(m[2]));
   const fm: string[] = [];
   for (const m of `${asList(data.up).join(" ")} ${asList(data.related).join(" ")}`.matchAll(WIKI))
     fm.push(m[1]);

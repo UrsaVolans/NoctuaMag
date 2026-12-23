@@ -115,6 +115,8 @@ test("a note with unusual links opens, and its code is shown as written", async 
     "[[Night garden]]\n==bright==\n",
   ]);
   expect(await page.locator(".body td .wl").allInnerTexts()).toEqual(["the keeper", "Tea at four"]);
+  await page.locator(".body .wl", { hasText: "note about patience" }).click();
+  await page.waitForFunction(() => document.querySelector(".headline")?.textContent === "Patience");
   expect(errors).toEqual([]);
   await close();
 });

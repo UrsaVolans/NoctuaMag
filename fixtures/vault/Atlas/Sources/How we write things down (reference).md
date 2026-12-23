@@ -15,4 +15,4 @@ A link to a note is written as `[[Tea at four]]`. A longer example:
 | [[Tomas Vale\|the keeper]] | Lamp room |
 | Everyone | [[Tea at four]] |
 
-The old price list, [now 100% off](Prices-100%.md), was never found.
+The old price list, [now 100% off](Prices-100%.md), was never found. The [note about patience](../Ideas/Patience%20(idea).md) was.
