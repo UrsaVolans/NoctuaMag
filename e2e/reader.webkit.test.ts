@@ -119,6 +119,57 @@ test("a note with unusual links opens, and its code is shown as written", async 
   await close();
 });
 
+test("a long note opens with a large headline beside its text", async () => {
+  for (const screen of [SCREENS[1], SCREENS[2]]) {
+    const { page, errors, close } = await openVault(screen);
+    for (const title of ["The lighthouse that kept a diary", "Библиотека на острове"]) {
+      await openNote(page, title);
+      const place = await page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect().toJSON() as DOMRect;
+        const headline = document.querySelector(".headline")!;
+        return {
+          head: box(".art-head"),
+          text: box(".body > :first-child"),
+          view: box(".viewport"),
+          wide: headline.scrollWidth > headline.clientWidth + 1,
+        };
+      });
+      expect(place.text.left).toBeGreaterThan(place.head.right);
+      expect(place.text.right).toBeLessThanOrEqual(place.view.right + 1);
+      expect(place.text.top - place.view.top).toBeLessThan(10);
+      expect(place.wide).toBe(false);
+    }
+
+    // The callout and the links continue on later pages and still work.
+    await openNote(page, "The lighthouse that kept a diary");
+    expect(await page.locator(".body .callout-title").innerText()).toBe("In numbers");
+    const { total } = await position(page);
+    const link = page.locator(".body .wl", { hasText: "Ada Lindqvist" });
+    const onScreen = () =>
+      link.evaluate((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth;
+      });
+    for (let i = 1; i < total && !(await onScreen()); i++) await nextPage(page);
+    await link.click();
+    await page.waitForFunction(
+      () => document.querySelector(".headline")?.textContent === "Ada Lindqvist",
+    );
+    expect(errors).toEqual([]);
+    await close();
+  }
+});
+
+test("a tall headline on a low screen returns to the classic page", async () => {
+  const { page, errors, close } = await openVault({ width: 844, height: 390 });
+  await openNote(page, "The lighthouse that kept a diary");
+  expect(await page.locator("[data-opening]").count()).toBe(0);
+  expect(await page.locator(".headline").isVisible()).toBe(true);
+  expect(errors).toEqual([]);
+  await close();
+});
+
 test("another vault opens on a clean contents page", async () => {
   const { page, errors, close } = await openVault(SCREENS[0]);
   await openNote(page, "Tea at four");
