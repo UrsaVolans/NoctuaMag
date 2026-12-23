@@ -10,6 +10,7 @@ if (!origin) throw new Error("Run the screen tests with: bun run test:e2e");
 
 const SCREENS = [
   { name: "phone", width: 390, height: 844 },
+  { name: "phone held sideways", width: 844, height: 390 },
   { name: "tablet", width: 820, height: 1180 },
   { name: "computer", width: 1440, height: 900 },
 ];
@@ -63,7 +64,7 @@ async function nextPage(page: Page) {
 }
 
 // Words of the article, numbered in order, with those fully visible on this page
-// and those drawn over the opening picture.
+// and those drawn over a picture without a shade behind them.
 const lookAtPage = (page: Page) =>
   page.evaluate(() => {
     const view = document.querySelector(".viewport")!.getBoundingClientRect();
@@ -74,6 +75,7 @@ const lookAtPage = (page: Page) =>
     const visible: number[] = [];
     const covering: string[] = [];
     for (const root of document.querySelectorAll(".art-head, .body, .living figcaption")) {
+      const shaded = !!root.closest('[data-fit="full"]') && root.matches(".art-head");
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         for (const match of node.textContent!.matchAll(/\S+/g)) {
@@ -99,7 +101,7 @@ const lookAtPage = (page: Page) =>
                 b.bottom - 4 > p.top,
             ),
           );
-          if (covers) covering.push(match[0]);
+          if (covers && !shaded) covering.push(match[0]);
           words.push(match[0]);
         }
       }
@@ -108,7 +110,7 @@ const lookAtPage = (page: Page) =>
   });
 
 test("a note with unusual links opens, and its code is shown as written", async () => {
-  const { page, errors, close } = await openVault(SCREENS[2]);
+  const { page, errors, close } = await openVault(SCREENS[3]);
   await openNote(page, "How we write things down");
   expect(await page.locator(".body code").allInnerTexts()).toEqual([
     "[[Tea at four]]",
@@ -122,7 +124,7 @@ test("a note with unusual links opens, and its code is shown as written", async 
 });
 
 test("a long note opens with a large headline beside its text", async () => {
-  for (const screen of [SCREENS[1], SCREENS[2]]) {
+  for (const screen of [SCREENS[2], SCREENS[3]]) {
     const { page, errors, close } = await openVault(screen);
     for (const title of ["The lighthouse that kept a diary", "Библиотека на острове"]) {
       await openNote(page, title);
@@ -163,8 +165,30 @@ test("a long note opens with a large headline beside its text", async () => {
   }
 });
 
+test("the opening page adapts to the shape of its picture", async () => {
+  const expected = [
+    ["The road in October", ["wide", null, "wide", "full"]],
+    ["Night garden", ["full", "tall", "full", "tall"]],
+  ] as const;
+  for (const [i, screen] of SCREENS.entries()) {
+    const { page, errors, close } = await openVault(screen);
+    for (const [title, fits] of expected) {
+      await openNote(page, title);
+      const cover = page.locator(".page.cover");
+      const fit = (await cover.count()) ? await cover.getAttribute("data-fit") : null;
+      expect({ title, screen: screen.name, fit }).toEqual({
+        title,
+        screen: screen.name,
+        fit: fits[i],
+      });
+    }
+    expect(errors).toEqual([]);
+    await close();
+  }
+});
+
 test("a tall headline on a low screen returns to the classic page", async () => {
-  const { page, errors, close } = await openVault({ width: 844, height: 390 });
+  const { page, errors, close } = await openVault(SCREENS[1]);
   await openNote(page, "The lighthouse that kept a diary");
   expect(await page.locator("[data-opening]").count()).toBe(0);
   expect(await page.locator(".headline").isVisible()).toBe(true);

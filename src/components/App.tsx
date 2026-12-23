@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Issue, dateKey, folderIssue } from "~/lib/issue";
+import { VISIBLE_SHARE, fitPicture } from "~/lib/opening";
 import { type Article, renderNote } from "~/lib/render";
 import {
   type Note,
@@ -437,6 +438,17 @@ function useObjectUrls() {
   };
 }
 
+// The width of a picture divided by its height, or nothing when it cannot be shown.
+function pictureRatio(src: string): Promise<number | undefined> {
+  return new Promise((done) => {
+    const img = new Image();
+    img.onload = () => done(img.naturalWidth / img.naturalHeight || 1.5);
+    img.onerror = () => done(undefined);
+    setTimeout(() => done(1.5), 3000); // A slow picture does not hold up the text
+    img.src = src;
+  });
+}
+
 function Reader({
   vault,
   path,
@@ -456,7 +468,7 @@ function Reader({
 }) {
   const note = vault.notes.get(path);
   const [art, setArt] = useState<Article | null>(null);
-  const [heroSrc, setHeroSrc] = useState<string>("");
+  const [picture, setPicture] = useState<{ src: string; ratio: number } | null>(null);
   const [err, setErr] = useState("");
   const toUrl = useObjectUrls();
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -475,14 +487,14 @@ function Reader({
       if (n0) await Promise.all(n0.links.slice(0, 10).map((l) => scanNote(vault, l)));
       if (!alive) return;
       const a = renderNote(text, vault);
-      setArt(a);
       if (a.hero) {
-        if (/^https:/.test(a.hero.path)) setHeroSrc(a.hero.path);
-        else {
-          const hf = vault.files.get(a.hero.path.normalize("NFC").toLowerCase());
-          if (hf) setHeroSrc(toUrl(await hf.file()));
-        }
+        const local = vault.files.get(a.hero.path.normalize("NFC").toLowerCase());
+        const src = /^https:/.test(a.hero.path) ? a.hero.path : local && toUrl(await local.file());
+        const ratio = src && (await pictureRatio(src));
+        if (!alive) return;
+        if (src && ratio) setPicture({ src, ratio });
       }
+      setArt(a);
     })().catch((e) => setErr(String(e)));
     return () => {
       alive = false;
@@ -563,9 +575,9 @@ function Reader({
   );
   // The large headline of an opening page is sized so that its longest word fits.
   const longestWord = Math.max(...title.split(/[\s-]+/).map((w) => w.length));
-  const head = (
+  const head = (onCover = false) => (
     <header className="art-head" style={{ "--longest": longestWord } as React.CSSProperties}>
-      {folio}
+      {!onCover && folio}
       <p className="kicker">{[rubricOf(path), kind].filter(Boolean).join(" · ")}</p>
       <InkTitle className="headline" once>
         {title}
@@ -585,10 +597,13 @@ function Reader({
           Read as an issue · {note.order.length}
         </button>
       )}
+      {onCover && art.hero?.alt && <p className="cover-caption">{art.hero.alt}</p>}
     </header>
   );
-  const hero =
-    art.hero && heroSrc ? <LivingPhoto src={heroSrc} alt={art.hero.alt} ratio="16 / 9" /> : null;
+  const hero = (onCover = false) =>
+    art.hero && picture ? (
+      <LivingPhoto src={picture.src} alt={art.hero.alt} ratio="16 / 9" caption={!onCover} />
+    ) : null;
   const body = (
     <div
       ref={bodyRef}
@@ -626,29 +641,28 @@ function Reader({
   );
 
   // A short note is one flow: the picture, then the headline and text. Text that
-  // does not fit continues on the next page.
-  const short = size === "short";
-  const coverless = !hero || short;
-  const opening = !art.hero && art.words >= ASYM_WORDS ? "asym" : undefined;
+  // does not fit continues on the next page. A longer note with a picture has a cover.
+  const opening = !picture && art.words >= ASYM_WORDS ? "asym" : undefined;
   return (
     <Pager
       size={size}
       opening={opening}
       cover={
-        coverless ? null : (
+        picture && size !== "short" ? (
           <>
-            {head}
-            {hero}
+            {hero(true)}
+            {head(true)}
           </>
-        )
+        ) : null
       }
-      flow={
+      ratio={picture?.ratio}
+      flow={(whole) => (
         <>
-          {short && hero}
-          {coverless && head}
+          {whole && hero()}
+          {whole && head()}
           {body}
         </>
-      }
+      )}
       end={footer}
       onPrev={prev ? () => onGo(prev) : undefined}
       onNext={next ? () => onGo(next) : undefined}
@@ -670,8 +684,9 @@ function setOpening(flow: HTMLElement, opening?: "asym") {
 function Pager({
   size,
   opening,
-  cover,
-  flow,
+  cover: wantedCover,
+  ratio = 1.5,
+  flow: flowOf,
   end,
   onPrev,
   onNext,
@@ -679,7 +694,9 @@ function Pager({
   size: string;
   opening?: "asym";
   cover: React.ReactNode;
-  flow: React.ReactNode;
+  ratio?: number;
+  // The whole note, or only its text when the cover shows the rest
+  flow: (whole: boolean) => React.ReactNode;
   end: React.ReactNode;
   onPrev?: () => void;
   onNext?: () => void;
@@ -690,6 +707,12 @@ function Pager({
   const [bodyPages, setBodyPages] = useState(1);
   const [page, setPage] = useState(0);
   const [turning, setTurning] = useState<"next" | "prev" | null>(null);
+  // The page size on which the headline did not fit the cover
+  const [tooSmall, setTooSmall] = useState("");
+  const coverRef = useRef<HTMLElement>(null);
+  const cover = tooSmall === `${dim.w}x${dim.h}` ? null : wantedCover;
+  const flow = flowOf(!cover);
+  const fit = fitPicture(ratio, dim.w || 1, dim.h || 1);
   const gap = 40;
   const cols = size === "short" ? (dim.w >= 900 ? 2 : 1) : dim.w >= 1100 ? 3 : dim.w >= 680 ? 2 : 1;
   const colW = (dim.w + gap) / cols - gap;
@@ -701,6 +724,15 @@ function Pager({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // On a low page the headline may leave no room for the picture. The note then
+  // opens as one flow, where everything continues on the next page.
+  useLayoutEffect(() => {
+    const head = coverRef.current?.querySelector(".art-head");
+    if (!head || !dim.h) return;
+    const room = fit === "wide" ? dim.h * 0.7 : dim.h;
+    if (head.scrollHeight > room) setTooSmall(`${dim.w}x${dim.h}`);
+  });
 
   useEffect(() => {
     const el = flowRef.current;
@@ -783,7 +815,19 @@ function Pager({
       <div className="viewport" ref={box}>
         <div className="track" style={{ transform: `translateX(${-page * (dim.w + gap)}px)`, gap }}>
           {cover && (
-            <section className="page cover" style={{ width: dim.w, height: dim.h }}>
+            <section
+              ref={coverRef}
+              className="page cover"
+              data-fit={fit}
+              style={
+                {
+                  width: dim.w,
+                  height: dim.h,
+                  "--tallest": `${dim.w / ratio / VISIBLE_SHARE}px`,
+                  "--widest": `${dim.h * ratio}px`,
+                } as React.CSSProperties
+              }
+            >
               {cover}
             </section>
           )}
