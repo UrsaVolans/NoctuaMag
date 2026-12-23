@@ -19,6 +19,7 @@ To try it, open Noctua, choose **Open vault** and pick `fixtures/vault`.
 | Aliases, links in metadata, section links     | `Blank spaces on the map`, `The lighthouse that kept a diary`          |
 | Links to notes that do not exist              | `Three kinds of light` (Lamp oil), `Winter garden` (Unplanned flowers) |
 | Links in tables, code and with a percent sign | `Atlas/Sources/How we write things down (reference).md`                |
+| Markdown links to notes                       | `Atlas/Sources/How we write things down (reference).md`                |
 | Reading order from links                      | `Letters/Letters from the harbour (list).md`                           |
 | Russian notes and folder name                 | `Дневник/`                                                             |
 | Top folder without a built-in section name    | `Letters/`, `Дневник/`                                                 |

@@ -3,6 +3,7 @@
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
 import {
+  NOTE_LINK,
   type Vault,
   decodeAddress,
   findFile,
@@ -97,6 +98,14 @@ export function prepareBody(
     return path
       ? `<a class="wl" data-note="${esc(path)}">${esc(label)}</a>`
       : `<span class="wl-missing">${esc(label)}</span>`;
+  });
+  body = body.replace(NOTE_LINK, (_m, text: string, address: string) => {
+    const target = decodeAddress(address);
+    const path = resolve(vault, target);
+    const label = text.trim() ? text : esc(linkLabel(target.replace(/\.md$/i, "")));
+    return path
+      ? `<a class="wl" data-note="${esc(path)}">${label}</a>`
+      : `<span class="wl-missing">${label}</span>`;
   });
 
   body = putBack(body);

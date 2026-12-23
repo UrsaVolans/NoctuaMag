@@ -63,10 +63,37 @@ describe("links in text", () => {
   });
 });
 
+describe("Markdown links to notes", () => {
+  const tea = (label: string) => `<a class="wl" data-note="F/Tea (idea).md">${label}</a>`;
+  test("open the note by name, folder, encoded name and section", () => {
+    expect(prepare("[a](Tea%20(idea).md)").body).toBe(tea("a"));
+    expect(prepare("[a](../F/Tea%20%28idea%29.md)").body).toBe(tea("a"));
+    expect(prepare("[a](F/Tea%20(idea).md#A%20part)").body).toBe(tea("a"));
+    expect(prepare('[a](Tea%20(idea).md "Title"), [**b**](Tea%20(idea).md)').body).toBe(
+      `${tea("a")}, ${tea("**b**")}`,
+    );
+  });
+  test("without a label show the note's name", () => {
+    expect(prepare("[](Tea%20(idea).md)").body).toBe(tea("Tea"));
+  });
+  test("to missing notes are marked", () => {
+    expect(prepare("[old](Lost.md)").body).toBe('<span class="wl-missing">old</span>');
+  });
+  test("web addresses and code stay as written", () => {
+    for (const text of [
+      "[x](https://example.com/Tea%20(idea).md)",
+      "[x](//example.com/a.md)",
+      "`[x](Lost.md)`",
+      "[x](#part)",
+    ])
+      expect(prepare(text).body).toBe(text);
+  });
+});
+
 describe("unusual links", () => {
   test("a bare percent sign in an address does no harm", () => {
     expect(prepare("Text ![](100%.jpg)").body).toBe("Text ");
-    expect(prepare("[x](100%.md)").body).toBe("[x](100%.md)");
+    expect(prepare("[x](100%.md)").body).toBe('<span class="wl-missing">x</span>');
   });
   test("a labelled link in a table finds its note", () => {
     expect(prepare("| [[Tea (idea)\\|cup]] |").body).toBe(
