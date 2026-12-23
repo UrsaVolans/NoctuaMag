@@ -19,6 +19,9 @@ import { PaperSwitch } from "./PaperSwitch";
 
 type Mode = "pages";
 
+// Notes without a picture open with a large headline from this length on.
+const ASYM_WORDS = 300;
+
 const store = {
   get: (k: string) => {
     try {
@@ -558,8 +561,10 @@ function Reader({
       <span>{fmtDate(note)}</span>
     </p>
   );
+  // The large headline of an opening page is sized so that its longest word fits.
+  const longestWord = Math.max(...title.split(/[\s-]+/).map((w) => w.length));
   const head = (
-    <header className="art-head">
+    <header className="art-head" style={{ "--longest": longestWord } as React.CSSProperties}>
       {folio}
       <p className="kicker">{[rubricOf(path), kind].filter(Boolean).join(" · ")}</p>
       <InkTitle className="headline" once>
@@ -624,9 +629,11 @@ function Reader({
   // does not fit continues on the next page.
   const short = size === "short";
   const coverless = !hero || short;
+  const opening = !art.hero && art.words >= ASYM_WORDS ? "asym" : undefined;
   return (
     <Pager
       size={size}
+      opening={opening}
       cover={
         coverless ? null : (
           <>
@@ -649,8 +656,20 @@ function Reader({
   );
 }
 
+// The design of the opening page gives the headline the whole first column, and the
+// text continues in the columns after it. A headline and lead that are too tall for
+// one column return to the classic page, so that no text is cut.
+function setOpening(flow: HTMLElement, opening?: "asym") {
+  delete flow.dataset.opening;
+  const head = flow.querySelector<HTMLElement>(".art-head");
+  if (!opening || !head) return;
+  flow.dataset.opening = opening;
+  if (head.scrollHeight > head.clientHeight + 1) delete flow.dataset.opening;
+}
+
 function Pager({
   size,
+  opening,
   cover,
   flow,
   end,
@@ -658,6 +677,7 @@ function Pager({
   onNext,
 }: {
   size: string;
+  opening?: "asym";
   cover: React.ReactNode;
   flow: React.ReactNode;
   end: React.ReactNode;
@@ -687,6 +707,7 @@ function Pager({
     if (!el || !dim.w || !flow) return;
     const measure = () => {
       el.style.width = `${dim.w}px`;
+      setOpening(el, cols > 1 ? opening : undefined);
       const pages = Math.max(1, Math.ceil((el.scrollWidth + gap) / (dim.w + gap) - 0.01));
       setBodyPages(pages);
       el.style.width = `${pages * (dim.w + gap) - gap}px`;
@@ -699,7 +720,7 @@ function Pager({
       clearTimeout(t);
       imgs.forEach((i) => i.removeEventListener("load", measure));
     };
-  }, [dim.w, dim.h, flow]);
+  }, [dim.w, dim.h, flow, cols, opening]);
 
   const total = (cover ? 1 : 0) + (flow ? bodyPages : 0) + 1;
   const step = useCallback(
