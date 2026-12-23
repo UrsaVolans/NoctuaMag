@@ -915,36 +915,106 @@ button {
   flex: none;
   overflow: hidden;
 }
+/* Opening page with a picture. The page adapts to the shape of the picture: it fills
+   the page (full), stands above the headline (wide) or beside it (tall). */
 .page.cover {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 .page.cover .living,
-.size-short .page.flow > .living {
+.page.flow > .living {
   display: flex;
   flex-direction: column;
   margin: 0;
 }
 .page.cover .living {
   flex: 1;
-  min-height: 12rem;
+  min-height: 0;
+}
+.page.cover[data-fit="wide"] .living {
+  max-height: var(--tallest);
+}
+.page.cover[data-fit="tall"] {
+  flex-direction: row;
+  gap: 2.5rem;
+}
+.page.cover[data-fit="tall"] .living {
+  flex: none;
+  width: min(var(--widest), 50%);
+}
+.page.cover[data-fit="full"] .living {
+  position: absolute;
+  inset: 0;
+}
+.page.cover .art-head {
+  container-type: inline-size;
+  flex: none;
+}
+.page.cover[data-fit="wide"] .art-head {
+  padding-top: 1.25rem;
+}
+.page.cover[data-fit="tall"] .art-head {
+  flex: 1;
+  align-self: flex-end;
+  max-height: 100%;
+}
+.page.cover[data-fit="full"] .art-head {
+  /* The shade is dark enough for the text on a white photo: 5:1 or more */
+  --shade: 15 12 8;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 7rem clamp(1.25rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 3rem);
+  background: linear-gradient(
+    to top,
+    rgb(var(--shade) / 0.82),
+    rgb(var(--shade) / 0.72) calc(100% - 7rem),
+    transparent
+  );
+  color: #fffaf0;
+}
+.page.cover .art-head > * {
+  max-width: 52rem;
+}
+.page.cover .headline {
+  font-size: clamp(2rem, min(7vw, calc(100cqw / var(--longest) / 0.62)), 6rem);
+  line-height: 1;
+}
+.page.cover .byline {
+  margin-bottom: 0;
+}
+.page.cover .as-issue {
+  margin: 1rem 0 0;
+}
+.cover-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.page.cover[data-fit="full"] :is(.kicker, .as-issue) {
+  color: #f0cd84;
+  border-color: #f0cd84;
+}
+.page.cover[data-fit="full"] :is(.byline, .cover-caption) {
+  color: #efe5d0;
 }
 .page.cover .living canvas,
 .page.cover .living img,
-.size-short .page.flow > .living canvas,
-.size-short .page.flow > .living img {
+.page.flow > .living canvas,
+.page.flow > .living img {
   flex: 1;
   min-height: 0;
   height: 0;
   aspect-ratio: auto;
 }
-/* Short notes: the picture opens the page, or fills the left half of a wide one. */
-.size-short .page.flow > .living {
+/* One flow: the picture opens the page, or fills the first column of a wide one. */
+.page.flow > .living {
   height: calc(var(--pageh) * 0.4);
   margin-bottom: 1.25rem;
   break-inside: avoid;
 }
-.size-short .page.flow.cols-2 > .living {
+.page.flow:not(.cols-1) > .living {
   height: var(--pageh);
   margin-bottom: 0;
   break-after: column;

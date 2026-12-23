@@ -161,8 +161,8 @@ describe("background indexing", () => {
 describe("practice vault", () => {
   test("is read in full", async () => {
     const v = await practiceVault();
-    expect(v.notes.size).toBe(29);
-    expect(v.scanned.size).toBe(29);
+    expect(v.notes.size).toBe(30);
+    expect(v.scanned.size).toBe(30);
     expect(resolve(v, "The keeper")).toBe("Atlas/People/Tomas Vale.md");
     expect(resolve(v, "Lamp oil")).toBeUndefined();
     expect(v.notes.get("Letters/Letters from the harbour (list).md")!.order).toEqual([

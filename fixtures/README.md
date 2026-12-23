@@ -14,6 +14,7 @@ To try it, open Noctua, choose **Open vault** and pick `fixtures/vault`.
 | Table and code block                          | `Atlas/Sources/Paper sizes (reference).md`                             |
 | Open and folded callouts                      | `Atlas/Sources/The Slow Harbour (book).md`                             |
 | Portrait pictures                             | `Atlas/Ideas/Night garden.md`, `Efforts/Tea at four.md`                |
+| Landscape picture and a longer text           | `Atlas/Ideas/The road in October.md`                                   |
 | Landscape picture with a relative path        | `Calendar/Morning fog.md`                                              |
 | Daily notes                                   | `Calendar/Daily/`                                                      |
 | Aliases, links in metadata, section links     | `Blank spaces on the map`, `The lighthouse that kept a diary`          |
