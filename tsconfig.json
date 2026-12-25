@@ -11,5 +11,5 @@
     "types": ["vite/client", "bun"],
     "paths": { "~/*": ["./src/*"] }
   },
-  "include": ["src", "e2e", "fixtures/*.ts", "vite.config.ts", "server.ts"]
+  "include": ["src", "e2e", "tooling", "fixtures/*.ts", "vite.config.ts", "server.ts"]
 }

@@ -9,10 +9,12 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint .",
     "format": "oxfmt .",
-    "test": "bun test src",
+    "test": "bun test src tooling",
     "test:e2e": "bun e2e/run.ts",
-    "openspec": "OPENSPEC_TELEMETRY=0 bunx --bun openspec",
-    "check": "bun run lint && bun run format --check && bun run typecheck && bun run test && bun run build"
+    "openspec": "./tooling/bin/openspec",
+    "check:specs": "bun tooling/check-openspec.ts",
+    "check:specs:ci": "bun tooling/check-openspec.ts --require-archived",
+    "check": "bun run lint && bun run format --check && bun run typecheck && bun run check:specs && bun run test && bun run build"
   },
   "dependencies": {
     "@fontsource-variable/literata": "^5.3.1",
