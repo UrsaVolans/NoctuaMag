@@ -28,6 +28,8 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 | `src/styles/app.css` | All styles                                                                             |
 | `e2e/`               | Screen tests in WebKit                                                                 |
 | `fixtures/`          | Fictitious practice vault for tests and demos                                          |
+| `openspec/`          | Specifications of the product and planned changes to them                              |
+| `.agents/skills/`    | OpenSpec skills, linked from `.claude/skills/`; generated, not edited by hand          |
 | `server.ts`          | Production server: static files from `dist/client`, everything else to the application |
 | `Dockerfile`         | Production image; the deployment platform builds `main` with it                        |
 
@@ -36,6 +38,23 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 1. Take an issue labeled `status: ready`; prefer the higher priority. Skip issues labeled `needs owner` and issues assigned to someone else.
 2. Set `status: in progress` and comment "Taking this — <your tool or model name>".
 3. If something is unclear, do not guess: ask in a comment, replace the status with `needs owner`, and stop.
+
+## Planning a change with OpenSpec
+
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) keeps a description of how the product behaves next to the code. `openspec/specs/` says how it behaves today; `openspec/changes/` holds the changes being planned. The specifications started empty and grow with each change.
+
+Use it for new features and for changes to existing behaviour. Repairs, documentation and dependency updates go straight to a pull request.
+
+1. **Propose** (`openspec-propose`): describe the change on the branch of its issue. The skill stops here so that the plan can be reviewed before any code is written.
+2. **Apply** (`openspec-apply-change`): implement the tasks and tick them off.
+3. **Archive** (`openspec-archive-change`): do this in the pull request that finishes the task. `main` is deployed automatically, so the specifications and the product change together.
+
+`openspec-explore` helps to think an idea through before proposing it.
+
+- The skills call `openspec`. In this repository run `bun run openspec` instead, for example `bun run openspec list`. It uses the pinned version, runs on Bun and turns usage statistics off.
+- Before opening a pull request that touches `openspec/`, run `bun run openspec validate --all --strict`.
+- After updating the `@fission-ai/openspec` package, run `bun run openspec update` and commit the refreshed skills.
+- `package.json` overrides the `skills` package because OpenSpec 2.4.2 requires a version with known vulnerabilities. Remove the override once OpenSpec requires `skills` 1.11.0 or newer.
 
 ## Delivering work
 

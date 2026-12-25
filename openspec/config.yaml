@@ -1,0 +1,21 @@
+schema: spec-driven
+skillsScope: project
+
+# Shown to agents for every artifact. Keep it short: the rules themselves live in AGENTS.md.
+context: |
+  AGENTS.md holds the rules for every contributor. Its core rules and the list of actions
+  that require the owner's approval also apply to proposals.
+  docs/PLAN.md holds the goal, the principles and the order of work.
+  The repository is public. Write in formal, concise English, use fictitious notes in
+  examples, and leave out personal names and details of real notes.
+
+rules:
+  proposal:
+    - Name the GitHub issue that the change belongs to.
+    - State what is out of scope.
+  specs:
+    - Describe what the reader sees and what happens to their notes, not how the code does it.
+    - A requirement that adds motion has a scenario with reduced motion turned on.
+  tasks:
+    - Finish with `bun run check` and `bun run test:e2e`.
+    - For a visual change, include screenshots at 390, 820 and 1440 px.
