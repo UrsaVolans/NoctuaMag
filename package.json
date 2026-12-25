@@ -11,6 +11,7 @@
     "format": "oxfmt .",
     "test": "bun test src",
     "test:e2e": "bun e2e/run.ts",
+    "openspec": "OPENSPEC_TELEMETRY=0 bunx --bun openspec",
     "check": "bun run lint && bun run format --check && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "2.4.2",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -36,5 +38,8 @@
     "playwright": "^1.66.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
+  },
+  "overrides": {
+    "skills": "1.11.0"
   }
 }
