@@ -29,7 +29,8 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 | `e2e/`               | Screen tests in WebKit                                                                 |
 | `fixtures/`          | Fictitious practice vault for tests and demos                                          |
 | `openspec/`          | Specifications of the product and planned changes to them                              |
-| `.agents/skills/`    | OpenSpec skills, linked from `.claude/skills/`; generated, not edited by hand          |
+| `.agents/skills/`    | OpenSpec skills, linked from `.claude/` and `.grok/`; generated, not edited by hand    |
+| `tooling/`           | The `openspec` command on Bun and the check of the OpenSpec workflow                   |
 | `server.ts`          | Production server: static files from `dist/client`, everything else to the application |
 | `Dockerfile`         | Production image; the deployment platform builds `main` with it                        |
 
@@ -43,16 +44,18 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) keeps a description of how the product behaves next to the code. `openspec/specs/` says how it behaves today; `openspec/changes/` holds the changes being planned. The specifications describe the version of December 2026 and grow with each change.
 
-Use it for new features and for changes to existing behaviour. Repairs, documentation and dependency updates go straight to a pull request.
+A new feature or a change to existing behaviour gets exactly one OpenSpec change, in the same branch and pull request as the code. Repairs, chores, documentation and dependency updates get none.
 
-1. **Propose** (`openspec-propose`): describe the change on the branch of its issue. The skill stops here so that the plan can be reviewed before any code is written.
-2. **Apply** (`openspec-apply-change`): implement the tasks and tick them off.
-3. **Archive** (`openspec-archive-change`): do this in the pull request that finishes the task. `main` is deployed automatically, so the specifications and the product change together.
+1. **Propose** (`openspec-propose`): describe the change on the branch of its issue and add `x-issue: <number>` to its `.openspec.yaml`. The skill stops here so that the plan can be reviewed before any code is written. Code starts when the change has no open question; ask one in the issue, as in step 3 of [Taking a task](#taking-a-task).
+2. **Apply** (`openspec-apply-change`): implement the tasks and tick them off. If the plan changes on the way, correct it with `openspec-update-change`.
+3. **Archive in the same pull request** (`openspec-archive-change`): the last commit of the pull request, once the review has no remarks. `main` is deployed automatically, so the specifications and the product change together: never leave an unarchived change on `main` or defer archiving to a follow-up pull request.
 
 `openspec-explore` helps to think an idea through before proposing it.
 
-- The skills call `openspec`. In this repository run `bun run openspec` instead, for example `bun run openspec list`. It uses the pinned version, runs on Bun and turns usage statistics off.
-- Before opening a pull request that touches `openspec/`, run `bun run openspec validate --all --strict`.
+- The rules for the content of a change are in [openspec/config.yaml](openspec/config.yaml).
+- `bun run check:specs` (part of `bun run check`) runs the strict validation, checks that archived changes have no open tasks, that every change names its issue in `x-issue`, and that `CLAUDE.md` and the skill links are intact.
+- `bun run check:specs:ci` also fails while an unarchived change remains in `openspec/changes/`. The `openspec-check` workflow runs it on every pull request to `main` and every push to `main`.
+- `CLAUDE.md` links to `AGENTS.md`, so Claude Code loads these rules by itself. The skills live in `.agents/skills/`; `.claude/skills/` and `.grok/skills/` link to them. They call `openspec`: `.claude/settings.json` puts `tooling/bin` on `PATH` for Claude Code, elsewhere run `./tooling/bin/openspec` or `bun run openspec`. It uses the pinned version, runs on Bun and turns usage statistics off.
 - After updating the `@fission-ai/openspec` package, run `bun run openspec update` and commit the refreshed skills.
 - `package.json` overrides the `skills` package because OpenSpec 2.4.2 requires a version with known vulnerabilities. Remove the override once OpenSpec requires `skills` 1.11.0 or newer.
 
@@ -62,7 +65,7 @@ Use it for new features and for changes to existing behaviour. Repairs, document
 - Before opening a pull request run `bun run check` (lint, format, types, unit tests and build) and `bun run test:e2e` (screen tests).
 - Put `Closes #<number>` in the pull-request description and in the message of the commit that finishes the task (`Refs #<number>` if the task is only partly done). Set the issue label to `status: in review`.
 - When you stop before the task is finished, leave a comment: what is done, what remains, the branch name.
-- Any contributor may review and merge a pull request with green CI. Remarks go in a single comment, as a list.
+- Any contributor may review and merge a pull request with green CI. Remarks go in a single comment, as a list. A feature or a change to existing behaviour has its OpenSpec change with `x-issue`, archived in the last commit.
 - If you find a bug or an idea outside your task, open a new issue instead of fixing it.
 
 ## Actions that require the owner's approval

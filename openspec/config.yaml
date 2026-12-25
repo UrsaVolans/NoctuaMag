@@ -2,6 +2,7 @@ schema: spec-driven
 skillsScope: project
 
 # Shown to agents for every artifact. Keep it short: the rules themselves live in AGENTS.md.
+# A rule that contains ": " must be quoted, otherwise OpenSpec drops the rules of that artifact.
 context: |
   AGENTS.md holds the rules for every contributor. Its core rules and the list of actions
   that require the owner's approval also apply to proposals.
@@ -11,11 +12,23 @@ context: |
 
 rules:
   proposal:
-    - Name the GitHub issue that the change belongs to.
+    - Only a new feature or a change to existing behaviour gets a change. Repairs, chores, documentation and dependency updates have none.
+    - "Name the GitHub issue that the change belongs to, and add `x-issue: <n>` to the change's .openspec.yaml. Use exactly that key: OpenSpec ignores `x-` keys, CI verifies that `x-issue` is a positive integer, and any other unknown key fails the strict validation."
     - State what is out of scope.
   specs:
+    - Reuse a capability from openspec/specs/. Name a new one after a part of the product, never after the change.
+    - Start the file of a new capability with a `## Purpose` section of one or two sentences (at least 50 characters). Without it the strict validation fails after the archive.
+    - One behaviour per requirement (keep descriptions under 500 characters; add a new requirement instead of growing an existing MODIFIED one).
     - Describe what the reader sees and what happens to their notes, not how the code does it.
     - A requirement that adds motion has a scenario with reduced motion turned on.
   tasks:
+    - Cover every scenario with a test, a unit test next to the code or a screen test in e2e/.
     - Finish with `bun run check` and `bun run test:e2e`.
     - For a visual change, include screenshots at 390, 820 and 1440 px.
+    - Mark every tracked task `- [x]` before archiving; CI runs `openspec validate --archived` and fails on incomplete tasks.
+
+operations:
+  archive:
+    guidance:
+      - "Archive the change in the same pull request that implements it, as its last commit, once the review has no remarks. Never leave an unarchived change on `main` or defer archiving to a follow-up pull request: CI fails while any unarchived directory remains in `openspec/changes/`."
+      - "After archiving, run `bun run check:specs:ci` to verify the strict validation, the tasks of archived changes, `x-issue` and that no unarchived change remains."
