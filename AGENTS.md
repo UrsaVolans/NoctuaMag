@@ -41,7 +41,7 @@ TanStack Start (React) with Bun, Tailwind. **Bun only**: no Node for running, sc
 
 ## Planning a change with OpenSpec
 
-[OpenSpec](https://github.com/Fission-AI/OpenSpec) keeps a description of how the product behaves next to the code. `openspec/specs/` says how it behaves today; `openspec/changes/` holds the changes being planned. The specifications started empty and grow with each change.
+[OpenSpec](https://github.com/Fission-AI/OpenSpec) keeps a description of how the product behaves next to the code. `openspec/specs/` says how it behaves today; `openspec/changes/` holds the changes being planned. The specifications describe the version of December 2026 and grow with each change.
 
 Use it for new features and for changes to existing behaviour. Repairs, documentation and dependency updates go straight to a pull request.
 
